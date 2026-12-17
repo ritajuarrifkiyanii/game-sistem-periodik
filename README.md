@@ -1,0 +1,1 @@
+# game-sistem-periodik
