@@ -1,0 +1,2780 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Game Sistem Periodik Unsur · Chemical Thinking</title>
+  <style>
+    :root {
+      --teal-dark: #064e4e;
+      --teal: #0b6b6b;
+      --teal-light: #e6f3f2;
+      --teal-border: #b8dad8;
+      --amber: #f0a52b;
+      --amber-dark: #d48912;
+      --amber-light: #fff6e3;
+      --amber-border: #f5cf86;
+      --bg-page: #dfecea;
+      --bg-app: #f4f8f7;
+      --surface: #ffffff;
+      --text: #14282b;
+      --text-muted: #52696c;
+      --border: #d5e2e0;
+      --success: #1b9a6c;
+      --success-bg: #e7f8f1;
+      --danger: #d94343;
+      --danger-bg: #fdecec;
+      --info: #2563a8;
+      --info-bg: #eaf3fd;
+      --purple: #6b4ee6;
+      --purple-bg: #f1edff;
+
+      /* Warna kelompok unsur (konsisten di seluruh layar) */
+      --grp-alkali: #e8553e;
+      --grp-alkali-tanah: #e89b1e;
+      --grp-halogen: #1a9b8e;
+      --grp-gas-mulia: #6b4ee6;
+      --grp-transisi: #2f7ec4;
+      --grp-lainnya: #4b9b59;
+      --grp-locked: #d8e2e1;
+
+      --radius: 16px;
+      --radius-sm: 12px;
+      --shadow-sm: 0 2px 8px rgba(11, 56, 56, 0.06);
+      --shadow-md: 0 6px 20px rgba(11, 56, 56, 0.1);
+      --shadow-drag: 0 14px 30px rgba(11, 56, 56, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: var(--text);
+      background: linear-gradient(160deg, #074e4e 0%, #0b6b6b 45%, #d6e7e5 100%);
+      background-attachment: fixed;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      max-width: 480px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      background: var(--bg-app);
+      box-shadow: 0 0 40px rgba(4, 38, 38, 0.24);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    @media (min-width: 520px) {
+      body {
+        padding: 16px 0;
+      }
+      .app-shell {
+        min-height: calc(100dvh - 32px);
+        border-radius: 26px;
+        overflow: hidden;
+      }
+    }
+
+    /* Confetti canvas overlay */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* Views */
+    .view {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+      padding: 16px 16px 24px;
+      animation: fadeIn 0.22s ease;
+    }
+    .view.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Top bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .topbar-title-wrap {
+      min-width: 0;
+    }
+    .topbar-eyebrow {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--teal);
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+    .topbar-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .icon-btn {
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--teal-dark);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 18px;
+      font-weight: 700;
+      transition: transform 0.12s ease, background 0.15s ease;
+      box-shadow: var(--shadow-sm);
+    }
+    .icon-btn:hover { background: var(--teal-light); }
+    .icon-btn:active { transform: scale(0.95); }
+    .icon-btn.on-dark {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 255, 255, 0.3);
+      color: #ffffff;
+      box-shadow: none;
+    }
+    .icon-btn.on-dark:hover {
+      background: rgba(255, 255, 255, 0.26);
+    }
+
+    /* Home view */
+    #view-home {
+      padding: 0;
+      background: var(--bg-app);
+    }
+    .home-hero {
+      background: linear-gradient(155deg, #064a4a 0%, #0b6b6b 100%);
+      color: #ffffff;
+      padding: 18px 20px 28px;
+      border-bottom-left-radius: 26px;
+      border-bottom-right-radius: 26px;
+    }
+    .home-title {
+      font-size: 28px;
+      font-weight: 900;
+      line-height: 1.15;
+      margin: 14px 0 8px;
+      letter-spacing: -0.02em;
+    }
+    .home-subtitle {
+      font-size: 15px;
+      color: rgba(255, 255, 255, 0.88);
+      margin: 0 0 18px;
+      font-weight: 500;
+    }
+    .chip-strip {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+    }
+    .mini-chip {
+      aspect-ratio: 1;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 16px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18);
+    }
+    .home-body {
+      padding: 20px 18px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+    }
+    .intro-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      font-size: 16px;
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 4px;
+    }
+    .home-note {
+      margin-top: auto;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--teal-light);
+      color: var(--teal-dark);
+      font-size: 13px;
+      line-height: 1.45;
+      border: 1px solid var(--teal-border);
+    }
+
+    /* Buttons */
+    .btn {
+      width: 100%;
+      min-height: 50px;
+      border-radius: 14px;
+      border: 2px solid transparent;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 16px;
+      transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.15s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .btn-amber {
+      background: var(--amber);
+      color: #1f2a2b;
+      box-shadow: 0 4px 12px rgba(240, 165, 43, 0.35);
+    }
+    .btn-amber:hover:not(:disabled) { background: #f5b03e; }
+    .btn-teal {
+      background: var(--teal);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(11, 107, 107, 0.28);
+    }
+    .btn-teal:hover:not(:disabled) { background: #095b5b; }
+    .btn-outline {
+      background: var(--surface);
+      color: var(--teal-dark);
+      border-color: var(--teal);
+    }
+    .btn-outline:hover:not(:disabled) { background: var(--teal-light); }
+    .btn-ghost {
+      background: transparent;
+      color: var(--danger);
+      border-color: #f0c2c2;
+    }
+    .btn-ghost:hover:not(:disabled) { background: var(--danger-bg); }
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* Level cards */
+    .level-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .level-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-align: left;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.12s ease, border-color 0.15s ease;
+      width: 100%;
+    }
+    .level-card:hover:not(.locked) { border-color: var(--teal); transform: translateY(-1px); }
+    .level-card:active:not(.locked) { transform: scale(0.99); }
+    .level-card.locked {
+      opacity: 0.65;
+      background: #edf2f1;
+      cursor: not-allowed;
+    }
+    .level-num {
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: var(--teal);
+      color: #ffffff;
+      font-size: 20px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .level-card.locked .level-num {
+      background: #b7c7c6;
+      color: #4f6365;
+    }
+    .level-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .level-name {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text);
+      margin: 0 0 3px;
+    }
+    .level-desc {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      margin: 0 0 6px;
+    }
+    .stars-inline {
+      font-size: 17px;
+      letter-spacing: 2px;
+      color: #cfd8d7;
+    }
+    .stars-inline .filled { color: var(--amber); }
+
+    .progress-strip {
+      margin-top: 16px;
+      background: var(--teal-light);
+      border: 1px solid var(--teal-border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--teal-dark);
+    }
+
+    /* Gameplay HUD */
+    .hud {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .hud-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+    .hud-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .hud-val {
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--teal-dark);
+      margin-top: 2px;
+    }
+    .hud-val.stars { font-size: 16px; letter-spacing: 1px; color: #cbd5d4; }
+    .hud-val.stars .filled { color: var(--amber); }
+
+    /* Riddle card */
+    .riddle-card {
+      background: var(--surface);
+      border: 2px solid var(--teal-border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 12px;
+      animation: dropIn 0.35s ease;
+    }
+    @keyframes dropIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .riddle-tag {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: var(--teal);
+      text-transform: uppercase;
+      background: var(--teal-light);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    .riddle-text {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+      margin: 0 0 4px;
+      line-height: 1.3;
+    }
+    .riddle-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin: 0;
+      font-weight: 600;
+    }
+    .riddle-sub.correct { color: var(--success); font-weight: 800; }
+    .riddle-sub.attempt { color: #b56c00; }
+
+    /* Drop zones */
+    .drop-area {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex: 1;
+      align-content: start;
+    }
+    .drop-area.cols-2 {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .drop-area.cols-8 {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .drop-col {
+      background: var(--surface);
+      border: 2px dashed #99b8b5;
+      border-radius: var(--radius-sm);
+      padding: 8px 6px;
+      min-height: 150px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      position: relative;
+      transition: background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+      cursor: pointer;
+    }
+    .drop-area.cols-8 .drop-col {
+      min-height: 98px;
+      padding: 6px 4px;
+    }
+    .drop-col-head {
+      text-align: center;
+      width: 100%;
+      padding-bottom: 4px;
+      border-bottom: 1px solid #e6eeed;
+    }
+    .drop-col-num {
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--teal-dark);
+      display: block;
+    }
+    .drop-col-name {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: block;
+      line-height: 1.15;
+    }
+    .drop-col-items {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+      flex: 1;
+      justify-content: flex-start;
+    }
+    .drop-col.over {
+      border-color: var(--amber);
+      border-style: solid;
+      background: var(--amber-light);
+      box-shadow: 0 0 0 3px rgba(240, 165, 43, 0.25);
+    }
+    .drop-col.over::after {
+      content: "Lepaskan di sini";
+      font-size: 11px;
+      font-weight: 800;
+      color: #a56400;
+      background: rgba(255, 255, 255, 0.9);
+      padding: 3px 6px;
+      border-radius: 6px;
+      margin-top: auto;
+    }
+    .drop-col.flash-ok {
+      border-color: var(--success);
+      border-style: solid;
+      background: var(--success-bg);
+    }
+    .drop-col.flash-bad {
+      border-color: var(--danger);
+      border-style: solid;
+      background: var(--danger-bg);
+      animation: shake 0.35s ease;
+    }
+    .drop-col.hint-blink {
+      border-color: var(--amber);
+      border-style: solid;
+      background: var(--amber-light);
+      animation: pulseGlow 0.95s ease-in-out infinite;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(240, 165, 43, 0.2); }
+      50% { box-shadow: 0 0 0 6px rgba(240, 165, 43, 0.45); }
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    /* Placed element chip */
+    .placed-chip {
+      width: 100%;
+      max-width: 78px;
+      padding: 6px 4px;
+      border-radius: 10px;
+      color: #ffffff;
+      text-align: center;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+      animation: popIn 0.25s cubic-bezier(0.2, 1.3, 0.4, 1);
+    }
+    @keyframes popIn {
+      from { transform: scale(0.75); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .placed-chip .sym {
+      display: block;
+      font-size: 18px;
+      font-weight: 900;
+      line-height: 1.05;
+    }
+    .placed-chip .nm {
+      display: block;
+      font-size: 10px;
+      font-weight: 700;
+      opacity: 0.94;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .drop-area.cols-8 .placed-chip {
+      padding: 4px 2px;
+      max-width: 60px;
+    }
+    .drop-area.cols-8 .placed-chip .sym { font-size: 15px; }
+    .drop-area.cols-8 .placed-chip .nm { display: none; }
+
+    /* Floating score pop */
+    .score-pop {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: var(--success);
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 900;
+      padding: 4px 10px;
+      border-radius: 999px;
+      pointer-events: none;
+      z-index: 20;
+      animation: floatUp 0.95s ease forwards;
+    }
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translate(-50%, -20%) scale(0.85); }
+      35% { opacity: 1; transform: translate(-50%, -80%) scale(1.1); }
+      100% { opacity: 0; transform: translate(-50%, -150%) scale(1); }
+    }
+
+    /* Hint panel */
+    .hint-box {
+      background: var(--danger-bg);
+      border: 1px solid #f0baba;
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 14px;
+      color: #6f1d1d;
+      display: none;
+      animation: slideUp 0.25s ease;
+    }
+    .hint-box.show { display: block; }
+    .hint-box.level-2, .hint-box.level-3 {
+      background: var(--amber-light);
+      border-color: var(--amber-border);
+      color: #6e4500;
+    }
+    .hint-label {
+      font-size: 11px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 2px;
+      display: block;
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Card bank */
+    .bank-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 10px;
+      box-shadow: var(--shadow-sm);
+    }
+    .bank-label {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin: 0 0 8px 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .bank-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+    .el-card {
+      width: 68px;
+      min-height: 68px;
+      border-radius: 12px;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 4px;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, opacity 0.12s ease;
+      border: 3px solid transparent;
+    }
+    .el-card:active { cursor: grabbing; }
+    .el-card.selected {
+      border-color: var(--teal-dark);
+      box-shadow: 0 0 0 3px rgba(11, 107, 107, 0.35), 0 6px 14px rgba(0, 0, 0, 0.2);
+      transform: translateY(-3px) scale(1.04);
+    }
+    .el-card.dragging-source {
+      opacity: 0.3;
+    }
+    .el-card.wrong-shake {
+      animation: shake 0.35s ease;
+    }
+    .el-card .sym {
+      font-size: 22px;
+      font-weight: 900;
+      line-height: 1.05;
+    }
+    .el-card .nm {
+      font-size: 10.5px;
+      font-weight: 700;
+      margin-top: 2px;
+      text-align: center;
+    }
+    .drag-ghost {
+      position: fixed;
+      z-index: 9000;
+      pointer-events: none;
+      transform: translate(-50%, -55%) scale(1.1);
+      box-shadow: var(--shadow-drag);
+      border-radius: 12px;
+      opacity: 0.96;
+    }
+
+    /* Explanation screen */
+    .explain-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .explain-title {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--teal-dark);
+      margin: 0;
+    }
+    .explain-pts {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--success);
+      margin: 2px 0 0;
+    }
+    .explain-badge {
+      width: 54px;
+      height: 54px;
+      border-radius: 14px;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 900;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .ct-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .ct-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+      box-shadow: var(--shadow-sm);
+    }
+    .ct-card:active { transform: scale(0.99); }
+    .ct-card-head {
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 800;
+      font-size: 15px;
+    }
+    .ct-card.c1 .ct-card-head { background: var(--info-bg); color: var(--info); }
+    .ct-card.c2 .ct-card-head { background: var(--purple-bg); color: var(--purple); }
+    .ct-card.c3 .ct-card-head { background: var(--amber-light); color: #a16207; }
+    .ct-card-state {
+      font-size: 12px;
+      font-weight: 700;
+      opacity: 0.85;
+    }
+    .ct-card-body {
+      padding: 0 14px;
+      max-height: 0;
+      overflow: hidden;
+      font-size: 15.5px;
+      color: var(--text);
+      transition: max-height 0.28s ease, padding 0.28s ease;
+    }
+    .ct-card {
+      transform-style: preserve-3d;
+    }
+    .ct-card.flip-anim {
+      animation: cardSwitch 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes cardSwitch {
+      0% { transform: perspective(700px) rotateX(-16deg) scale(0.97); opacity: 0.75; }
+      55% { transform: perspective(700px) rotateX(4deg) scale(1.01); opacity: 1; }
+      100% { transform: perspective(700px) rotateX(0deg) scale(1); opacity: 1; }
+    }
+    .ct-card.open .ct-card-body {
+      max-height: 260px;
+      padding: 12px 14px 14px;
+    }
+    .ct-card.open.c1 { border-color: #a9cdf2; }
+    .ct-card.open.c2 { border-color: #c8bbf7; }
+    .ct-card.open.c3 { border-color: var(--amber-border); }
+
+    .around-box {
+      background: var(--amber-light);
+      border: 2px solid var(--amber-border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      font-size: 15px;
+      color: #4f3200;
+    }
+    .around-box strong {
+      display: block;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #9e6300;
+      margin-bottom: 4px;
+    }
+
+    /* Mission screen */
+    .mission-prompt {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      font-size: 16px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+    .material-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .mat-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px 14px;
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+      box-shadow: var(--shadow-sm);
+    }
+    .mat-card.selected {
+      border-color: var(--info);
+      background: #f6faff;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(37, 99, 168, 0.16);
+    }
+    .mat-name {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .mat-detail {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+    .mat-detail b { color: var(--text); }
+
+    .reason-input {
+      width: 100%;
+      min-height: 106px;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--border);
+      padding: 12px 14px;
+      font-family: inherit;
+      font-size: 16px;
+      color: var(--text);
+      background: var(--surface);
+      resize: vertical;
+      margin-bottom: 6px;
+    }
+    .reason-input:focus {
+      outline: none;
+      border-color: var(--teal);
+    }
+    .field-error {
+      color: var(--danger);
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      min-height: 18px;
+    }
+
+    /* Mission feedback */
+    .fb-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+    .fb-label {
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .fb-val {
+      font-size: 15.5px;
+      color: var(--text);
+      margin: 0;
+    }
+    .info-callout {
+      background: var(--info-bg);
+      border: 1px solid #b8d5f5;
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      color: #163b69;
+      font-size: 15px;
+    }
+    .info-callout strong {
+      display: block;
+      font-size: 12.5px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .data-list {
+      margin: 6px 0 0;
+      padding-left: 18px;
+      font-size: 15px;
+    }
+    .data-list li { margin-bottom: 4px; }
+
+    /* Result screen */
+    .result-hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px 16px;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 14px;
+    }
+    .result-stars {
+      font-size: 46px;
+      letter-spacing: 8px;
+      margin-bottom: 8px;
+      color: #d6dfde;
+    }
+    .result-stars span {
+      display: inline-block;
+      transition: transform 0.35s cubic-bezier(0.2, 1.4, 0.4, 1), color 0.2s ease;
+    }
+    .result-stars span.filled {
+      color: var(--amber);
+      transform: scale(1.1);
+    }
+    .result-score-label {
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+    .result-score {
+      font-size: 38px;
+      font-weight: 900;
+      color: var(--teal-dark);
+      margin: 2px 0 12px;
+    }
+    .result-chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .takeaway-box {
+      background: var(--teal-light);
+      border: 1px solid var(--teal-border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      font-size: 15px;
+      color: var(--teal-dark);
+      margin-bottom: 16px;
+    }
+
+    /* Collection screen */
+    .col-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .col-tile {
+      aspect-ratio: 0.92;
+      border-radius: 14px;
+      border: none;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 4px;
+      cursor: pointer;
+      position: relative;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.12s ease;
+    }
+    .col-tile:active:not(.locked) { transform: scale(0.95); }
+    .col-tile.locked {
+      background: var(--grp-locked);
+      color: #7c9091;
+      cursor: default;
+      box-shadow: none;
+    }
+    .col-tile .z {
+      position: absolute;
+      top: 5px;
+      left: 7px;
+      font-size: 10px;
+      font-weight: 700;
+      opacity: 0.9;
+    }
+    .col-tile .sym {
+      font-size: 22px;
+      font-weight: 900;
+      line-height: 1.1;
+    }
+    .col-tile .nm {
+      font-size: 10.5px;
+      font-weight: 700;
+      margin-top: 2px;
+      text-align: center;
+    }
+    .legend-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .legend-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    /* About screen */
+    .about-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
+      font-size: 15px;
+    }
+    .about-card h3 {
+      margin: 0 0 8px;
+      font-size: 16px;
+      color: var(--teal-dark);
+    }
+    .about-list {
+      margin: 0;
+      padding-left: 18px;
+    }
+    .about-list li { margin-bottom: 6px; }
+
+    /* Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 38, 38, 0.58);
+      z-index: 8000;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: var(--surface);
+      border-radius: 20px;
+      max-width: 420px;
+      width: 100%;
+      max-height: 88dvh;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.28);
+      animation: popIn 0.2s ease;
+    }
+    .modal-title {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--teal-dark);
+      margin: 0 0 12px;
+    }
+    .step-item {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      margin-bottom: 12px;
+      font-size: 15px;
+    }
+    .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--teal);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #14282b;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 9500;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <div class="app-shell">
+    <!-- 1. BERANDA -->
+    <section id="view-home" class="view active">
+      <div class="home-hero">
+        <div class="topbar" style="margin-bottom:0;">
+          <span class="pill-badge">Kimia kelas X</span>
+          <button class="icon-btn on-dark" data-action="toggle-sound" aria-label="Suara">🔊</button>
+        </div>
+        <h1 class="home-title">Game Sistem Periodik Unsur</h1>
+        <p class="home-subtitle">Drag and Drop · Chemical Thinking</p>
+        <div class="chip-strip" aria-hidden="true">
+          <div class="mini-chip" style="background:var(--grp-alkali);">Li</div>
+          <div class="mini-chip" style="background:var(--grp-alkali);">Na</div>
+          <div class="mini-chip" style="background:var(--grp-alkali-tanah);">Mg</div>
+          <div class="mini-chip" style="background:var(--grp-transisi);">Fe</div>
+          <div class="mini-chip" style="background:var(--grp-halogen);">Cl</div>
+          <div class="mini-chip" style="background:var(--grp-gas-mulia);">Ne</div>
+        </div>
+      </div>
+
+      <div class="home-body">
+        <div class="intro-card">
+          Jadilah peneliti material. Tebak unsur dari benda di sekitarmu, lalu tempatkan pada tabel periodik.
+        </div>
+        <button class="btn btn-amber" id="btn-home-play">Mulai Bermain</button>
+        <button class="btn btn-outline" id="btn-home-guide">Petunjuk</button>
+        <button class="btn btn-outline" id="btn-home-collection">Koleksi Unsur</button>
+        <button class="btn btn-outline" id="btn-home-about">Tentang Media</button>
+
+        <div class="home-note">
+          Website responsif yang dibuka dari HP Android, iPhone, atau laptop. Tanpa instalasi dan tanpa login. Progres tersimpan otomatis di perangkat ini.
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. PILIH LEVEL -->
+    <section id="view-levels" class="view">
+      <div class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" data-nav="home" aria-label="Kembali">←</button>
+          <div class="topbar-title-wrap">
+            <h2 class="topbar-title">Pilih Level</h2>
+          </div>
+        </div>
+        <button class="icon-btn" data-action="toggle-sound" aria-label="Suara">🔊</button>
+      </div>
+      <p style="font-size:14px;color:var(--text-muted);margin:0 0 12px;">Level terbuka bertahap setelah semua kartu level sebelumnya benar.</p>
+      <div id="level-list" class="level-list"></div>
+      <div class="progress-strip">
+        <span>Unsur terkumpul</span>
+        <span id="levels-collected-count">0 dari 19</span>
+      </div>
+    </section>
+
+    <!-- 3. PERMAINAN -->
+    <section id="view-play" class="view">
+      <div class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" data-nav="levels" aria-label="Kembali ke Pilih Level">←</button>
+          <div class="topbar-title-wrap">
+            <div class="topbar-eyebrow" id="play-level-eyebrow">Level 1</div>
+            <h2 class="topbar-title" id="play-level-title">Logam Reaktif</h2>
+          </div>
+        </div>
+        <button class="icon-btn" data-action="toggle-sound" aria-label="Suara">🔊</button>
+      </div>
+
+      <div class="hud">
+        <div class="hud-box">
+          <div class="hud-label">Skor</div>
+          <div class="hud-val" id="hud-score">0</div>
+        </div>
+        <div class="hud-box">
+          <div class="hud-label">Bintang</div>
+          <div class="hud-val stars" id="hud-stars">★★★</div>
+        </div>
+        <div class="hud-box">
+          <div class="hud-label">Kartu</div>
+          <div class="hud-val" id="hud-progress">1/5</div>
+        </div>
+      </div>
+
+      <div class="riddle-card" id="riddle-card">
+        <span class="riddle-tag" id="riddle-tag">Teka-teki 1</span>
+        <p class="riddle-text" id="riddle-text">Aku ada di garam dapur.</p>
+        <p class="riddle-sub" id="riddle-sub">Tebak unsurnya, lalu seret (atau ketuk) ke golongannya.</p>
+      </div>
+
+      <div id="drop-area" class="drop-area cols-2"></div>
+
+      <div id="hint-box" class="hint-box" role="status" aria-live="polite">
+        <span class="hint-label" id="hint-label">Petunjuk 1 · Jenis</span>
+        <span id="hint-text"></span>
+      </div>
+
+      <div class="bank-panel">
+        <div class="bank-label">
+          <span>Bank Kartu Unsur</span>
+          <span id="bank-tip" style="color:var(--teal);font-weight:700;">Seret / ketuk kartu</span>
+        </div>
+        <div id="bank-grid" class="bank-grid"></div>
+      </div>
+    </section>
+
+    <!-- 4. PENJELASAN CHEMICAL THINKING -->
+    <section id="view-explain" class="view">
+      <div class="topbar">
+        <div class="topbar-left">
+          <span class="topbar-eyebrow" style="font-size:13px;">Penjelasan Chemical Thinking</span>
+        </div>
+        <button class="icon-btn" data-action="toggle-sound" aria-label="Suara">🔊</button>
+      </div>
+
+      <div class="explain-head">
+        <div>
+          <h2 class="explain-title" id="exp-title">Benar! Na · Natrium</h2>
+          <p class="explain-pts" id="exp-pts">+10 poin</p>
+        </div>
+        <div class="explain-badge" id="exp-badge" style="background:var(--grp-alkali);">Na</div>
+      </div>
+
+      <div class="ct-cards">
+        <div class="ct-card c1 open" id="ct-c1" data-card="1">
+          <div class="ct-card-head">
+            <span>1 · Identitas</span>
+            <span class="ct-card-state">terbuka</span>
+          </div>
+          <div class="ct-card-body" id="exp-c1"></div>
+        </div>
+
+        <div class="ct-card c2" id="ct-c2" data-card="2">
+          <div class="ct-card-head">
+            <span>2 · Letak dan sifat</span>
+            <span class="ct-card-state">ketuk untuk membuka</span>
+          </div>
+          <div class="ct-card-body" id="exp-c2"></div>
+        </div>
+
+        <div class="ct-card c3" id="ct-c3" data-card="3">
+          <div class="ct-card-head">
+            <span>3 · Manfaat dan risiko</span>
+            <span class="ct-card-state">ketuk untuk membuka</span>
+          </div>
+          <div class="ct-card-body" id="exp-c3"></div>
+        </div>
+      </div>
+
+      <div class="around-box">
+        <strong id="exp-around-title">Di sekitarmu</strong>
+        <span id="exp-around-text"></span>
+      </div>
+
+      <button class="btn btn-teal" id="btn-exp-next" style="margin-top:auto;">Lanjut</button>
+    </section>
+
+    <!-- 5. MISI PILIH BAHAN -->
+    <section id="view-mission" class="view">
+      <div class="topbar">
+        <div class="topbar-left">
+          <div class="topbar-title-wrap">
+            <div class="topbar-eyebrow">Misi Pilih Bahan</div>
+            <h2 class="topbar-title">Pagar sekolah</h2>
+          </div>
+        </div>
+        <button class="icon-btn" data-action="toggle-sound" aria-label="Suara">🔊</button>
+      </div>
+
+      <div class="mission-prompt">
+        Sekolah ingin mengganti pagar. Kamu peneliti material. Pilih satu bahan dan jelaskan alasanmu.
+      </div>
+
+      <div class="material-list" id="material-list"></div>
+
+      <label for="mission-reason" style="font-size:13px;font-weight:800;color:var(--teal-dark);margin-bottom:6px;">Alasanmu (wajib diisi):</label>
+      <textarea id="mission-reason" class="reason-input" placeholder="Tulis alasanmu di sini... (pertimbangkan manfaat, biaya, dan risiko)"></textarea>
+      <div class="field-error" id="mission-error"></div>
+
+      <button class="btn btn-teal" id="btn-mission-submit" style="margin-top:auto;">Kirim</button>
+    </section>
+
+    <!-- 6. UMPAN BALIK MISI -->
+    <section id="view-mission-fb" class="view">
+      <div class="topbar">
+        <div class="topbar-left">
+          <div class="topbar-title-wrap">
+            <div class="topbar-eyebrow">Tidak ada skor benar atau salah</div>
+            <h2 class="topbar-title">Umpan Balik Misi</h2>
+          </div>
+        </div>
+        <button class="icon-btn" data-action="toggle-sound" aria-label="Suara">🔊</button>
+      </div>
+
+      <div class="fb-card">
+        <div class="fb-label">Pilihanmu</div>
+        <p class="fb-val" style="font-weight:800;" id="fb-choice"></p>
+      </div>
+
+      <div class="fb-card">
+        <div class="fb-label">Alasanmu</div>
+        <p class="fb-val" id="fb-reason"></p>
+      </div>
+
+      <div class="info-callout">
+        <strong>Tidak ada jawaban mutlak</strong>
+        Setiap bahan punya manfaat, biaya, dan risiko. Yang dinilai adalah alasanmu dengan rubrik dua sumbu oleh guru.
+      </div>
+
+      <div class="around-box">
+        <strong>Data yang masih perlu dicari</strong>
+        <ul class="data-list">
+          <li>Harga per meter dan umur pakai</li>
+          <li>Ketahanan lapisan pelindung / seng</li>
+          <li>Lingkungan sekolah (curah hujan, dekat laut)</li>
+          <li>Biaya perawatan dan pengecatan</li>
+        </ul>
+      </div>
+
+      <div class="btn-row" style="margin-top:auto;">
+        <button class="btn btn-outline" id="btn-copy-mission">Salin jawaban</button>
+        <button class="btn btn-teal" id="btn-mission-result">Lihat hasil</button>
+      </div>
+    </section>
+
+    <!-- 7. HASIL LEVEL -->
+    <section id="view-result" class="view">
+      <div class="topbar">
+        <div class="topbar-left">
+          <div class="topbar-title-wrap">
+            <div class="topbar-eyebrow" id="res-eyebrow">Selesai!</div>
+            <h2 class="topbar-title" id="res-title">Hasil Level 1</h2>
+          </div>
+        </div>
+        <button class="icon-btn" data-action="toggle-sound" aria-label="Suara">🔊</button>
+      </div>
+
+      <div class="result-hero">
+        <div class="result-stars" id="res-stars">
+          <span>★</span><span>★</span><span>★</span>
+        </div>
+        <div class="result-score-label">Skor</div>
+        <div class="result-score" id="res-score">0/50</div>
+        <div class="result-score-label">Unsur masuk koleksi</div>
+        <div class="result-chips" id="res-chips"></div>
+      </div>
+
+      <div class="takeaway-box" id="res-takeaway"></div>
+
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:auto;">
+        <button class="btn btn-teal" id="btn-res-next">Level Berikutnya</button>
+        <button class="btn btn-outline" id="btn-res-retry">Ulangi</button>
+      </div>
+    </section>
+
+    <!-- 8. KOLEKSI UNSUR -->
+    <section id="view-collection" class="view">
+      <div class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" data-nav="home" aria-label="Kembali">←</button>
+          <div class="topbar-title-wrap">
+            <div class="topbar-eyebrow" id="col-count">0 dari 19 unsur terkumpul</div>
+            <h2 class="topbar-title">Koleksi Unsur</h2>
+          </div>
+        </div>
+        <button class="icon-btn" data-action="toggle-sound" aria-label="Suara">🔊</button>
+      </div>
+
+      <div id="col-grid" class="col-grid"></div>
+
+      <div class="legend-grid">
+        <span class="legend-item"><span class="legend-dot" style="background:var(--grp-alkali);"></span>Alkali</span>
+        <span class="legend-item"><span class="legend-dot" style="background:var(--grp-alkali-tanah);"></span>Alkali tanah</span>
+        <span class="legend-item"><span class="legend-dot" style="background:var(--grp-halogen);"></span>Halogen</span>
+        <span class="legend-item"><span class="legend-dot" style="background:var(--grp-gas-mulia);"></span>Gas mulia</span>
+        <span class="legend-item"><span class="legend-dot" style="background:var(--grp-transisi);"></span>Transisi</span>
+        <span class="legend-item"><span class="legend-dot" style="background:var(--grp-lainnya);"></span>Lainnya</span>
+      </div>
+
+      <p style="font-size:13.5px;color:var(--text-muted);text-align:center;margin:0;">
+        Ketuk unsur yang sudah terbuka untuk membaca kembali tiga kartu penjelasannya.
+      </p>
+    </section>
+
+    <!-- 9. TENTANG MEDIA -->
+    <section id="view-about" class="view">
+      <div class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" data-nav="home" aria-label="Kembali">←</button>
+          <div class="topbar-title-wrap">
+            <h2 class="topbar-title">Tentang Media</h2>
+          </div>
+        </div>
+        <button class="icon-btn" data-action="toggle-sound" aria-label="Suara">🔊</button>
+      </div>
+
+      <div class="about-card">
+        <h3>Game Sistem Periodik Unsur</h3>
+        <p style="margin:0;">
+          Media pembelajaran kimia interaktif kelas X berbasis <i>chemical thinking</i>. Siswa mengenali unsur dari benda sehari-hari, menempatkannya pada sistem periodik, memahami sifatnya, lalu menimbang manfaat dan risikonya.
+        </p>
+      </div>
+
+      <div class="about-card">
+        <h3>Indikator Chemical Thinking</h3>
+        <ul class="about-list">
+          <li><b>1.1 Identitas Kimia:</b> Mengklasifikasikan unsur ke golongan dan kelompoknya.</li>
+          <li><b>1.2 Identitas Kimia:</b> Mengenali unsur dari teka-teki dan petunjuk pembeda.</li>
+          <li><b>2.1 Struktur-Sifat:</b> Menghubungkan letak dan jenis unsur dengan sifatnya.</li>
+          <li><b>6.1 Manfaat-Biaya-Risiko:</b> Membaca manfaat dan risiko tiap unsur.</li>
+          <li><b>6.2 Manfaat-Biaya-Risiko:</b> Mengambil keputusan berbasis <i>trade-off</i> pada Misi Pilih Bahan.</li>
+        </ul>
+      </div>
+
+      <div class="about-card">
+        <h3>Pengembang &amp; Pembimbing</h3>
+        <p style="margin:0;">
+          <b>Farida Fatwasari Agustin</b> · NIM 2282240049<br />
+          Pembimbing: <b>Dr. Indah Sari, M.Pd.</b><br />
+          Pendidikan Kimia · Data nomor atom &amp; Ar merujuk IUPAC/CIAAW.
+        </p>
+      </div>
+
+      <button class="btn btn-ghost" id="btn-reset-open" style="margin-top:auto;">Reset Progres di Perangkat</button>
+    </section>
+  </div>
+
+  <!-- MODAL PETUNJUK -->
+  <div id="modal-guide" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="guide-title">
+    <div class="modal-card">
+      <h3 class="modal-title" id="guide-title">Cara Bermain</h3>
+      <div class="step-item">
+        <div class="step-num">1</div>
+        <div><b>Baca teka-teki.</b> Kartu menunjuk benda sehari-hari.</div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">2</div>
+        <div><b>Tebak unsurnya</b> dan pilih kartu dari bank di bawah.</div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">3</div>
+        <div><b>Seret kartu</b> ke kolom golongan yang tepat (atau ketuk kartu lalu ketuk kolom).</div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">4</div>
+        <div><b>Baca penjelasan</b> chemical thinking lalu tekan Lanjut.</div>
+      </div>
+      <div class="around-box" style="margin:12px 0 16px;">
+        <strong>Salah? Tenang</strong>
+        Kartu kembali dan muncul petunjuk bertahap. Makin sedikit salah, makin banyak bintang (maksimal 3 bintang).
+      </div>
+      <button class="btn btn-teal" id="btn-guide-ok">Mengerti</button>
+    </div>
+  </div>
+
+  <!-- MODAL DETAIL KOLEKSI -->
+  <div id="modal-element" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="el-modal-title">
+    <div class="modal-card">
+      <div class="explain-head" style="margin-bottom:12px;">
+        <div>
+          <h3 class="explain-title" id="el-modal-title">Na · Natrium</h3>
+          <p style="margin:2px 0 0;font-size:13px;color:var(--text-muted);" id="el-modal-sub">Golongan IA · Periode 3</p>
+        </div>
+        <div class="explain-badge" id="el-modal-badge">Na</div>
+      </div>
+      <div class="ct-cards" style="margin-bottom:12px;">
+        <div class="ct-card c1 open" style="cursor:default;">
+          <div class="ct-card-head"><span>1 · Identitas</span></div>
+          <div class="ct-card-body" id="el-modal-c1" style="max-height:240px;padding:10px 14px;"></div>
+        </div>
+        <div class="ct-card c2 open" style="cursor:default;">
+          <div class="ct-card-head"><span>2 · Letak dan sifat</span></div>
+          <div class="ct-card-body" id="el-modal-c2" style="max-height:240px;padding:10px 14px;"></div>
+        </div>
+        <div class="ct-card c3 open" style="cursor:default;">
+          <div class="ct-card-head"><span>3 · Manfaat dan risiko</span></div>
+          <div class="ct-card-body" id="el-modal-c3" style="max-height:240px;padding:10px 14px;"></div>
+        </div>
+      </div>
+      <div class="around-box" style="margin-bottom:14px;">
+        <strong id="el-modal-around-title">Di sekitarmu</strong>
+        <span id="el-modal-around-text"></span>
+      </div>
+      <button class="btn btn-teal" id="btn-el-modal-close">Tutup</button>
+    </div>
+  </div>
+
+  <!-- MODAL KONFIRMASI RESET -->
+  <div id="modal-reset" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="reset-title">
+    <div class="modal-card">
+      <h3 class="modal-title" id="reset-title">Reset Progres?</h3>
+      <p style="font-size:15px;color:var(--text-muted);margin:0 0 18px;">
+        Semua skor, bintang level, dan 19 koleksi unsur di perangkat ini akan dihapus dan kembali ke awal.
+      </p>
+      <div class="btn-row">
+        <button class="btn btn-outline" id="btn-reset-cancel">Batal</button>
+        <button class="btn btn-amber" id="btn-reset-confirm" style="background:var(--danger);color:#fff;box-shadow:none;">Ya, Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'spu_ct_game_v1';
+
+      const GROUP_COLORS = {
+        alkali: '#e8553e',
+        alkali_tanah: '#e89b1e',
+        halogen: '#1a9b8e',
+        gas_mulia: '#6b4ee6',
+        transisi: '#2f7ec4',
+        lainnya: '#4b9b59'
+      };
+
+      const ELEMENTS = {
+        // LEVEL 1: Logam Reaktif (IA & IIA)
+        Li: {
+          sym: 'Li', name: 'Litium', z: 3, ar: '6,94', group: 'IA', period: 2,
+          cat: 'alkali', catLabel: 'Alkali',
+          riddle: 'Aku ada di baterai HP dan laptop.',
+          hint1: 'Unsur ini logam paling ringan yang lunak dan reaktif.',
+          hint2: 'Coba lihat kolom paling kiri tabel (Golongan IA).',
+          c1: 'Nomor atom 3, Ar 6,94. Golongan IA, periode 2. Termasuk logam alkali.',
+          c2: 'Logam alkali: sangat ringan, lunak, dan mudah melepas satu elektron sehingga reaktif terhadap air.',
+          c3: 'Dipakai pada baterai isi ulang (HP, laptop, kendaraan listrik). Risiko: baterai rusak atau panas berlebih bisa memicu kebakaran dan limbahnya perlu didaur ulang.',
+          aroundTitle: 'Di sekitarmu · Baterai HP',
+          aroundText: 'Baterai HP menyimpan ion Li, bukan logam Li murni. Sifat ion dalam baterai jauh lebih stabil dibandingkan logam litium murni.'
+        },
+        Na: {
+          sym: 'Na', name: 'Natrium', z: 11, ar: '22,99', group: 'IA', period: 3,
+          cat: 'alkali', catLabel: 'Alkali',
+          riddle: 'Aku ada di garam dapur.',
+          hint1: 'Unsur ini logam yang lunak dan sangat reaktif.',
+          hint2: 'Coba lihat kolom bagian kiri tabel (Golongan IA).',
+          c1: 'Nomor atom 11, Ar 22,99. Golongan IA, periode 3. Termasuk alkali.',
+          c2: 'Alkali: logam lunak, sangat reaktif, bereaksi hebat dengan air membentuk basa dan gas hidrogen.',
+          c3: 'Garam dapur (NaCl) aman dimakan dalam takaran wajar. Sebaliknya, logam Na berbahaya bila kena air sehingga disimpan di dalam minyak.',
+          aroundTitle: 'Di sekitarmu · Garam dapur',
+          aroundText: 'Na ada di garam dapur di rumahmu. Sifat suatu unsur tidak sama dengan sifat senyawanya (NaCl aman, logam Na reaktif).'
+        },
+        K: {
+          sym: 'K', name: 'Kalium', z: 19, ar: '39,10', group: 'IA', period: 4,
+          cat: 'alkali', catLabel: 'Alkali',
+          riddle: 'Aku ada di buah pisang dan pupuk tanaman.',
+          hint1: 'Unsur ini logam alkali yang lebih reaktif dari natrium.',
+          hint2: 'Letaknya di kolom kiri tabel, satu golongan dengan Li dan Na (IA).',
+          c1: 'Nomor atom 19, Ar 39,10. Golongan IA, periode 4. Termasuk logam alkali.',
+          c2: 'Karena berada di bawah Na pada golongan IA, logam K lebih mudah bereaksi dengan air dan udara dibanding Na.',
+          c3: 'Ion K dibutuhkan tubuh (saraf, otot) dan tanaman. Risiko: logam K murni sangat berbahaya bila kena air, dan asupan berlebih dapat mengganggu kesehatan.',
+          aroundTitle: 'Di sekitarmu · Buah pisang',
+          aroundText: 'Pisang mengandung ion kalium (K⁺) yang aman dan bermanfaat, berbeda dengan logam kalium murni yang meledak jika bertemu air.'
+        },
+        Mg: {
+          sym: 'Mg', name: 'Magnesium', z: 12, ar: '24,31', group: 'IIA', period: 3,
+          cat: 'alkali_tanah', catLabel: 'Alkali tanah',
+          riddle: 'Aku ada di obat maag dan klorofil daun.',
+          hint1: 'Unsur ini logam ringan berwarna putih keperakan dari golongan alkali tanah.',
+          hint2: 'Coba lihat kolom kedua dari kiri (Golongan IIA).',
+          c1: 'Nomor atom 12, Ar 24,31. Golongan IIA, periode 3. Termasuk alkali tanah.',
+          c2: 'Alkali tanah: logam yang cukup reaktif tetapi tidak sereaktif golongan IA. Kuat namun ringan.',
+          c3: 'Senyawa Mg(OH)₂ dipakai pada obat maag (antasida) dan paduannya untuk bodi ringan. Risiko: pita logam Mg yang menyala menghasilkan api sangat terang yang sulit dipadamkan air.',
+          aroundTitle: 'Di sekitarmu · Obat maag & daun hijau',
+          aroundText: 'Pada klorofil, Mg terikat dalam molekul besar sehingga membantu fotosintesis — bukan berupa logam padat.'
+        },
+        Ca: {
+          sym: 'Ca', name: 'Kalsium', z: 20, ar: '40,08', group: 'IIA', period: 4,
+          cat: 'alkali_tanah', catLabel: 'Alkali tanah',
+          riddle: 'Aku ada di tulang, gigi, dan susu.',
+          hint1: 'Unsur ini logam alkali tanah yang menyusun struktur tulang dan kapur.',
+          hint2: 'Coba lihat kolom sebelah kanan IA (Golongan IIA).',
+          c1: 'Nomor atom 20, Ar 40,08. Golongan IIA, periode 4. Termasuk alkali tanah.',
+          c2: 'Berada di golongan IIA sehingga sifatnya lebih reaktif daripada Mg, tetapi lebih terkendali daripada logam alkali IA.',
+          c3: 'Penting untuk kekuatan tulang, gigi, serta bahan bangunan (semen/kapur). Risiko: kekurangan Ca menyebabkan tulang rapuh; kelebihan kronis bisa memicu batu ginjal.',
+          aroundTitle: 'Di sekitarmu · Susu dan tulang',
+          aroundText: 'Tulang kita kuat karena senyawa kalsium fosfat, bukan karena logam kalsium murni.'
+        },
+
+        // LEVEL 2: Halogen & Gas Mulia (VIIA & VIIIA)
+        F: {
+          sym: 'F', name: 'Fluor', z: 9, ar: '19,00', group: 'VIIA', period: 2,
+          cat: 'halogen', catLabel: 'Halogen',
+          riddle: 'Aku ada di pasta gigi pencegah gigi berlubang.',
+          hint1: 'Unsur ini nonlogam paling reaktif dari kelompok halogen.',
+          hint2: 'Coba lihat kolom kiri dari dua kolom yang tersedia (Golongan VIIA).',
+          c1: 'Nomor atom 9, Ar 19,00. Golongan VIIA, periode 2. Termasuk halogen.',
+          c2: 'Halogen sangat reaktif karena mudah menarik satu elektron. Fluor adalah unsur paling elektronegatif.',
+          c3: 'Ion fluorida dalam pasta gigi menguatkan enamel gigi. Risiko: gas F₂ sangat beracun dan korosif; terlalu banyak fluorida dapat menyebabkan fluorosis gigi.',
+          aroundTitle: 'Di sekitarmu · Pasta gigi',
+          aroundText: 'Pasta gigi mengandung senyawa fluorida dosis kecil yang aman untuk menyikat gigi, bukan gas fluor murni.'
+        },
+        Cl: {
+          sym: 'Cl', name: 'Klor', z: 17, ar: '35,45', group: 'VIIA', period: 3,
+          cat: 'halogen', catLabel: 'Halogen',
+          riddle: 'Aku dipakai untuk membersihkan air kolam renang.',
+          hint1: 'Unsur ini nonlogam reaktif pembunuh kuman dari kelompok halogen.',
+          hint2: 'Letaknya di kolom halogen (Golongan VIIA).',
+          c1: 'Nomor atom 17, Ar 35,45. Golongan VIIA, periode 3. Termasuk halogen.',
+          c2: 'Sebagai halogen, Cl sangat reaktif dan bersifat oksidator kuat sehingga efektif membasmi bakteri.',
+          c3: 'Dipakai untuk menjernihkan air kolam renang dan membentuk garam dapur (NaCl). Risiko: takaran berlebih mengiritasi mata/kulit; gas Cl₂ beracun bila terhirup.',
+          aroundTitle: 'Di sekitarmu · Air kolam renang',
+          aroundText: 'Klorin di kolam harus ditakar tepat: terlalu sedikit kuman bertahan, terlalu banyak berbahaya bagi perenang.'
+        },
+        Br: {
+          sym: 'Br', name: 'Brom', z: 35, ar: '79,90', group: 'VIIA', period: 4,
+          cat: 'halogen', catLabel: 'Halogen',
+          riddle: 'Aku halogen berwujud cair yang biasa dipakai di bahan tahan api.',
+          hint1: 'Satu-satunya nonlogam berwujud cair pada suhu ruang.',
+          hint2: 'Letaknya satu golongan dengan F dan Cl (Golongan VIIA).',
+          c1: 'Nomor atom 35, Ar 79,90. Golongan VIIA, periode 4. Termasuk halogen.',
+          c2: 'Berada di bawah Cl pada golongan VIIA; gaya antar molekulnya lebih kuat sehingga berwujud cair cokelat kemerahan.',
+          c3: 'Senyawa brom dipakai pada bahan penghambat api dan beberapa obat. Risiko: cairan dan uap Br₂ korosif serta mengiritasi kulit dan saluran napas.',
+          aroundTitle: 'Di sekitarmu · Bahan tahan api',
+          aroundText: 'Elektronik atau tekstil tertentu diberi senyawa brom agar tidak mudah terbakar, namun penggunaannya diawasi karena dampak lingkungan.'
+        },
+        He: {
+          sym: 'He', name: 'Helium', z: 2, ar: '4,00', group: 'VIIIA', period: 1,
+          cat: 'gas_mulia', catLabel: 'Gas mulia',
+          riddle: 'Aku membuat balon ulang tahun bisa terbang.',
+          hint1: 'Gas sangat ringan yang tidak mudah terbakar atau bereaksi.',
+          hint2: 'Coba lihat kolom paling kanan (Golongan VIIIA).',
+          c1: 'Nomor atom 2, Ar 4,00. Golongan VIIIA, periode 1. Termasuk gas mulia.',
+          c2: 'Gas mulia memiliki kulit elektron penuh sehingga sangat stabil dan hampir tidak bereaksi. Massa jenisnya lebih kecil dari udara.',
+          c3: 'Aman untuk balon terbang dan pendingin mesin MRI. Risiko: tidak beracun, tetapi menghirup helium langsung dari balon bisa menggantikan oksigen dan berbahaya.',
+          aroundTitle: 'Di sekitarmu · Balon ulang tahun',
+          aroundText: 'Helium dipilih menggantikan hidrogen pada balon karena sifat inert-nya membuatnya tidak mudah meledak.'
+        },
+        Ne: {
+          sym: 'Ne', name: 'Neon', z: 10, ar: '20,18', group: 'VIIIA', period: 2,
+          cat: 'gas_mulia', catLabel: 'Gas mulia',
+          riddle: 'Aku dipakai pada lampu papan iklan berwarna merah-oranye.',
+          hint1: 'Gas mulia tak berwarna yang berpendar terang saat dialiri listrik.',
+          hint2: 'Letaknya di kolom paling kanan (Golongan VIIIA).',
+          c1: 'Nomor atom 10, Ar 20,18. Golongan VIIIA, periode 2. Termasuk gas mulia.',
+          c2: 'Sebagai gas mulia, kulit elektron valensinya penuh sehingga tidak mudah bereaksi dengan kawat elektrode lampu.',
+          c3: 'Menghasilkan cahaya merah-oranye awet untuk papan nama. Risiko: tabung kaca lampu bisa pecah dan pembuangan lampu tertentu perlu hati-hati.',
+          aroundTitle: 'Di sekitarmu · Lampu neon',
+          aroundText: 'Lampu papan iklan memakai gas Ne karena ia stabil dan aman, jauh berbeda dari logam Na yang sangat reaktif.'
+        },
+        Ar: {
+          sym: 'Ar', name: 'Argon', z: 18, ar: '39,95', group: 'VIIIA', period: 3,
+          cat: 'gas_mulia', catLabel: 'Gas mulia',
+          riddle: 'Aku gas pelindung di dalam bola lampu pijar dan proses las.',
+          hint1: 'Gas mulia yang mengisi sekitar 0,9% udara di sekitar kita.',
+          hint2: 'Coba lihat kolom gas mulia paling kanan (Golongan VIIIA).',
+          c1: 'Nomor atom 18, Ar 39,95. Golongan VIIIA, periode 3. Termasuk gas mulia.',
+          c2: 'Stabil dan tidak bereaksi meski pada suhu tinggi, sehingga melindungi filamen tungsten agar tidak cepat putus.',
+          c3: 'Dipakai untuk pengelasan logam dan lampu pijar agar awet. Risiko: di ruang tertutup tanpa ventilasi, gas Ar pekat dapat menggeser oksigen.',
+          aroundTitle: 'Di sekitarmu · Bola lampu & bengkel las',
+          aroundText: 'Tanpa gas pelindung seperti argon, kawat panas di dalam lampu atau las akan cepat bereaksi dengan oksigen dan rusak.'
+        },
+
+        // LEVEL 3: Tantangan Campuran (8 golongan)
+        H: {
+          sym: 'H', name: 'Hidrogen', z: 1, ar: '1,01', group: 'IA', period: 1,
+          cat: 'lainnya', catLabel: 'Nonlogam',
+          riddle: 'Aku unsur paling ringan dan bagian utama molekul air bersama oksigen.',
+          hint1: 'Nonlogam paling ringan yang diletakkan di bagian paling atas kolom kiri.',
+          hint2: 'Pada tabel periodik klasik kelas X, posisinya ada di Golongan IA.',
+          c1: 'Nomor atom 1, Ar 1,01. Golongan IA, periode 1. Nonlogam (dikelompokkan terpisah dari alkali).',
+          c2: 'Berada di IA karena punya 1 elektron valensi, namun sifatnya gas nonlogam yang berbeda dari logam alkali.',
+          c3: 'Bahan bakar bersih masa depan dan penyusun air (H₂O). Risiko: gas H₂ sangat mudah terbakar/meledak bila bercampur udara dan terkena percikan.',
+          aroundTitle: 'Di sekitarmu · Air (H₂O)',
+          aroundText: 'Air aman diminum dan memadamkan api, padahal gas H₂ dan O₂ murni punya sifat yang sangat berbeda.'
+        },
+        Al: {
+          sym: 'Al', name: 'Aluminium', z: 13, ar: '26,98', group: 'IIIA', period: 3,
+          cat: 'lainnya', catLabel: 'Logam',
+          riddle: 'Aku ada di kaleng minuman dan rangka jendela yang ringan.',
+          hint1: 'Logam ringan yang tahan karat dan mudah didaur ulang.',
+          hint2: 'Coba lihat kolom Golongan IIIA.',
+          c1: 'Nomor atom 13, Ar 26,98. Golongan IIIA, periode 3. Termasuk logam golongan utama.',
+          c2: 'Logam ringan yang membentuk lapisan oksida tipis di permukaan sehingga tahan karat di udara terbuka.',
+          c3: 'Dipakai untuk kaleng, kusen, dan pesawat. Risiko: produksinya dari bijih bauksit membutuhkan energi listrik sangat besar dan biaya lebih mahal dari besi.',
+          aroundTitle: 'Di sekitarmu · Kaleng & kusen jendela',
+          aroundText: 'Aluminium tahan karat bukan karena tidak bereaksi, melainkan karena lapisan Al₂O₃ tipis melindunginya dari korosi lanjutan.'
+        },
+        C: {
+          sym: 'C', name: 'Karbon', z: 6, ar: '12,01', group: 'IVA', period: 2,
+          cat: 'lainnya', catLabel: 'Nonlogam',
+          riddle: 'Aku ada di isi pensil grafit dan juga intan.',
+          hint1: 'Nonlogam penyusun utama senyawa organik dan makhluk hidup.',
+          hint2: 'Coba lihat kolom Golongan IVA.',
+          c1: 'Nomor atom 6, Ar 12,01. Golongan IVA, periode 2. Termasuk nonlogam.',
+          c2: 'Memiliki 4 elektron valensi sehingga mampu membentuk banyak variasi ikatan (grafit yang rapuh hingga intan yang sangat keras).',
+          c3: 'Dasar kehidupan, pensil, filter air, hingga serat karbon. Risiko: pembakaran bahan bakar berkarbon menghasilkan CO₂ (gas rumah kaca) dan CO yang beracun.',
+          aroundTitle: 'Di sekitarmu · Pensil & intan',
+          aroundText: 'Grafit dan intan tersusun dari unsur yang sama (C), tetapi susunan atomnya membuat sifat fisiknya bertolak belakang.'
+        },
+        N: {
+          sym: 'N', name: 'Nitrogen', z: 7, ar: '14,01', group: 'VA', period: 2,
+          cat: 'lainnya', catLabel: 'Nonlogam',
+          riddle: 'Aku menyusun sekitar 78% udara dan bahan pupuk.',
+          hint1: 'Gas nonlogam yang kurang reaktif di udara bebas.',
+          hint2: 'Coba lihat kolom Golongan VA.',
+          c1: 'Nomor atom 7, Ar 14,01. Golongan VA, periode 2. Termasuk nonlogam.',
+          c2: 'Molekul gas N₂ memiliki ikatan rangkap tiga yang sangat kuat sehingga tidak mudah bereaksi pada suhu ruang.',
+          c3: 'Penting untuk pupuk pertanian dan protein tubuh. Risiko: pemakaian pupuk nitrogen berlebih dapat mencemari air sungai dan memicu ledakan alga.',
+          aroundTitle: 'Di sekitarmu · Udara & kemasan camilan',
+          aroundText: 'Kemasan keripik sering diisi gas nitrogen agar makanan tidak cepat tengik dan tidak mudah remuk.'
+        },
+        O: {
+          sym: 'O', name: 'Oksigen', z: 8, ar: '16,00', group: 'VIA', period: 2,
+          cat: 'lainnya', catLabel: 'Nonlogam',
+          riddle: 'Aku dibutuhkan makhluk hidup untuk bernapas.',
+          hint1: 'Gas nonlogam pendukung pembakaran dan respirasi.',
+          hint2: 'Coba lihat kolom Golongan VIA.',
+          c1: 'Nomor atom 8, Ar 16,00. Golongan VIA, periode 2. Termasuk nonlogam.',
+          c2: 'Sangat elektronegatif sehingga mudah bereaksi (oksidasi) dengan logam maupun bahan organik.',
+          c3: 'Wajib untuk pernapasan dan pengobatan. Risiko: udara kaya oksigen membuat api menyala jauh lebih cepat dan juga memicu perkaratan besi.',
+          aroundTitle: 'Di sekitarmu · Pernapasan & karat',
+          aroundText: 'Oksigen membantu kita hidup sekaligus mempercepat besi berkarat bila bertemu air.'
+        },
+        Fe: {
+          sym: 'Fe', name: 'Besi', z: 26, ar: '55,85', group: 'VIIIB', period: 4,
+          cat: 'transisi', catLabel: 'Logam transisi',
+          riddle: 'Aku ada di paku dan jembatan.',
+          hint1: 'Logam transisi kuat yang bersifat magnetik dan mudah berkarat.',
+          hint2: 'Coba lihat kelompok logam transisi kolom VIIIB.',
+          c1: 'Nomor atom 26, Ar 55,85. Golongan VIIIB, periode 4. Termasuk logam transisi.',
+          c2: 'Logam transisi: kuat, keras, penghantar panas dan listrik baik, serta mudah membentuk karat saat kena air dan oksigen.',
+          c3: 'Murah dan sangat kuat untuk paku, rangka gedung, dan jembatan. Risiko: berkarat bila tidak dicat atau dilapisi sehingga kekuatannya turun.',
+          aroundTitle: 'Di sekitarmu · Paku dan jembatan',
+          aroundText: 'Tidak semua logam sama: besi kuat dan murah, tetapi mudah berkarat dibanding aluminium atau tembaga.'
+        },
+        Cu: {
+          sym: 'Cu', name: 'Tembaga', z: 29, ar: '63,55', group: 'IB', period: 4,
+          cat: 'transisi', catLabel: 'Logam transisi',
+          riddle: 'Aku ada di kabel listrik di rumahmu.',
+          hint1: 'Logam transisi berwarna kemerahan yang sangat baik menghantarkan listrik.',
+          hint2: 'Coba lihat kelompok logam transisi kolom IB.',
+          c1: 'Nomor atom 29, Ar 63,55. Golongan IB, periode 4. Termasuk logam transisi.',
+          c2: 'Memiliki daya hantar listrik dan panas sangat tinggi serta ulet (mudah ditarik menjadi kawat halus).',
+          c3: 'Ideal untuk kabel listrik dan pipa air. Risiko: harganya lebih mahal dari aluminium dan penambangannya berisiko mencemari tanah/air bila tak dikelola.',
+          aroundTitle: 'Di sekitarmu · Kabel listrik',
+          aroundText: 'Meski sama-sama logam seperti besi, tembaga dipilih untuk kabel karena daya hantar listriknya lebih tinggi dan lebih tahan karat.'
+        },
+        Zn: {
+          sym: 'Zn', name: 'Seng', z: 30, ar: '65,38', group: 'IIB', period: 4,
+          cat: 'transisi', catLabel: 'Logam transisi',
+          riddle: 'Aku dipakai melapisi atap dan pagar besi agar tidak mudah berkarat.',
+          hint1: 'Logam transisi yang sering dipakai sebagai pelapis anti-karat (galvanis).',
+          hint2: 'Coba lihat kelompok logam transisi kolom IIB.',
+          c1: 'Nomor atom 30, Ar 65,38. Golongan IIB, periode 4. Termasuk logam transisi.',
+          c2: 'Berfungsi melindungi besi dari karat karena seng lebih dulu bereaksi dengan oksigen/air dibanding besi.',
+          c3: 'Memperpanjang umur pagar dan atap besi (besi berlapis seng/galvanis). Risiko: bila lapisan seng tergores dalam, perlindungan berkurang.',
+          aroundTitle: 'Di sekitarmu · Atap & pagar galvanis',
+          aroundText: 'Melapisi besi dengan seng menggabungkan kekuatan besi dan ketahanan karat seng.'
+        }
+      };
+
+      const LEVELS = [
+        {
+          id: 1,
+          title: 'Logam Reaktif',
+          desc: 'Golongan IA dan IIA · 5 unsur',
+          groups: [
+            { id: 'IA', label: 'Alkali' },
+            { id: 'IIA', label: 'Alkali tanah' }
+          ],
+          elements: ['Li', 'Na', 'K', 'Mg', 'Ca'],
+          takeaway: 'Na dan K berada pada golongan IA sehingga sifatnya mirip: logam lunak dan sangat reaktif. Sifat unsur berbeda dari sifat senyawanya (misalnya garam dapur NaCl).'
+        },
+        {
+          id: 2,
+          title: 'Halogen dan Gas Mulia',
+          desc: 'Golongan VIIA dan VIIIA · 6 unsur',
+          groups: [
+            { id: 'VIIA', label: 'Halogen' },
+            { id: 'VIIIA', label: 'Gas mulia' }
+          ],
+          elements: ['F', 'Cl', 'Br', 'He', 'Ne', 'Ar'],
+          takeaway: 'Halogen (VIIA) sangat reaktif sehingga efektif membunuh kuman tetapi butuh takaran tepat. Gas mulia (VIIIA) sangat stabil dan aman dipakai pada balon maupun lampu.'
+        },
+        {
+          id: 3,
+          title: 'Tantangan Campuran',
+          desc: '8 golongan · 8 unsur + Misi Pilih Bahan',
+          groups: [
+            { id: 'IA', label: '' },
+            { id: 'IIIA', label: '' },
+            { id: 'IVA', label: '' },
+            { id: 'VA', label: '' },
+            { id: 'VIA', label: '' },
+            { id: 'IB', label: '' },
+            { id: 'IIB', label: '' },
+            { id: 'VIIIB', label: '' }
+          ],
+          elements: ['H', 'Al', 'C', 'N', 'O', 'Fe', 'Cu', 'Zn'],
+          takeaway: 'Setiap unsur memiliki letak, sifat, manfaat, dan risiko berbeda. Dalam memilih bahan nyata, kita selalu menimbang trade-off manfaat, biaya, dan risiko.',
+          hasMission: true
+        }
+      ];
+
+      const MATERIALS = [
+        {
+          id: 'fe',
+          name: 'Besi (Fe)',
+          manfaat: 'kuat',
+          biaya: 'murah',
+          risiko: 'berkarat bila kena air dan udara'
+        },
+        {
+          id: 'al',
+          name: 'Aluminium (Al)',
+          manfaat: 'ringan, tahan karat',
+          biaya: 'lebih mahal',
+          risiko: 'pembuatannya butuh banyak energi'
+        },
+        {
+          id: 'fezn',
+          name: 'Besi berlapis seng (Fe + Zn)',
+          manfaat: 'kuat, tahan karat',
+          biaya: 'sedang',
+          risiko: 'lapisan rusak, perlindungan berkurang'
+        }
+      ];
+
+      const DEFAULT_PROGRESS = {
+        soundOn: true,
+        guideSeen: false,
+        unlocked: {}, // sym: true
+        levelStars: { 1: 0, 2: 0, 3: 0 },
+        levelBestScore: { 1: 0, 2: 0, 3: 0 },
+        lastMission: null
+      };
+
+      function loadProgress() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return JSON.parse(JSON.stringify(DEFAULT_PROGRESS));
+          const parsed = JSON.parse(raw);
+          return {
+            soundOn: typeof parsed.soundOn === 'boolean' ? parsed.soundOn : true,
+            guideSeen: Boolean(parsed.guideSeen),
+            unlocked: parsed.unlocked && typeof parsed.unlocked === 'object' ? parsed.unlocked : {},
+            levelStars: Object.assign({ 1: 0, 2: 0, 3: 0 }, parsed.levelStars || {}),
+            levelBestScore: Object.assign({ 1: 0, 2: 0, 3: 0 }, parsed.levelBestScore || {}),
+            lastMission: parsed.lastMission || null
+          };
+        } catch (e) {
+          return JSON.parse(JSON.stringify(DEFAULT_PROGRESS));
+        }
+      }
+
+      function saveProgress() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+        } catch (e) {
+          // Ignore storage quota/blocked errors
+        }
+      }
+
+      let progress = loadProgress();
+
+      // Active gameplay state
+      let session = {
+        levelId: 1,
+        order: [],
+        index: 0,
+        score: 0,
+        wrongTotal: 0,
+        wrongThisCard: 0,
+        placed: {}, // groupId -> [sym, ...]
+        selectedSym: null,
+        selectedMaterial: null,
+        busy: false,
+        lastEarned: 0
+      };
+
+      // Audio (Web Audio API)
+      let audioCtx = null;
+      function ensureAudio() {
+        if (!progress.soundOn) return null;
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playTone(freq, duration, type = 'sine', gainVal = 0.08, delay = 0) {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      const SFX = {
+        tap: () => playTone(420, 0.07, 'triangle', 0.05),
+        flip: () => playTone(520, 0.09, 'sine', 0.06),
+        correct: () => {
+          playTone(587.33, 0.14, 'triangle', 0.1, 0);
+          playTone(880, 0.28, 'triangle', 0.1, 0.11);
+        },
+        wrong: () => {
+          playTone(190, 0.18, 'sawtooth', 0.06, 0);
+          playTone(155, 0.2, 'sawtooth', 0.05, 0.1);
+        },
+        fanfare: () => {
+          playTone(523.25, 0.16, 'triangle', 0.09, 0);
+          playTone(659.25, 0.16, 'triangle', 0.09, 0.14);
+          playTone(783.99, 0.18, 'triangle', 0.09, 0.28);
+          playTone(1046.5, 0.36, 'triangle', 0.1, 0.44);
+        }
+      };
+
+      // Confetti engine (self-contained canvas)
+      const confettiCanvas = document.getElementById('confetti-canvas');
+      const confettiCtx = confettiCanvas.getContext('2d');
+      let confettiPieces = [];
+      let confettiRaf = null;
+
+      function resizeConfetti() {
+        confettiCanvas.width = window.innerWidth;
+        confettiCanvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resizeConfetti);
+      resizeConfetti();
+
+      function launchConfetti() {
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const colors = ['#e8553e', '#f0a52b', '#1a9b8e', '#6b4ee6', '#2f7ec4', '#4b9b59'];
+        const cx = window.innerWidth / 2;
+        const cy = window.innerHeight * 0.42;
+        for (let i = 0; i < 42; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 3 + Math.random() * 6;
+          confettiPieces.push({
+            x: cx,
+            y: cy,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 3.5,
+            size: 6 + Math.random() * 6,
+            color: colors[i % colors.length],
+            rot: Math.random() * 360,
+            vrot: (Math.random() - 0.5) * 14,
+            life: 60 + Math.random() * 30
+          });
+        }
+        if (!confettiRaf) stepConfetti();
+      }
+
+      function stepConfetti() {
+        confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        confettiPieces = confettiPieces.filter((p) => p.life > 0);
+        for (const p of confettiPieces) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.22;
+          p.rot += p.vrot;
+          p.life -= 1;
+          confettiCtx.save();
+          confettiCtx.translate(p.x, p.y);
+          confettiCtx.rotate((p.rot * Math.PI) / 180);
+          confettiCtx.globalAlpha = Math.max(0, p.life / 60);
+          confettiCtx.fillStyle = p.color;
+          confettiCtx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.66);
+          confettiCtx.restore();
+        }
+        if (confettiPieces.length > 0) {
+          confettiRaf = requestAnimationFrame(stepConfetti);
+        } else {
+          confettiRaf = null;
+          confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        }
+      }
+
+      // Utilities
+      function shuffle(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+
+      function calcStars(wrongCount) {
+        if (wrongCount <= 1) return 3;
+        if (wrongCount <= 3) return 2;
+        return 1;
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => el.classList.remove('show'), 2200);
+      }
+
+      const SVG_SOUND_ON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>';
+      const SVG_SOUND_OFF = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>';
+
+      function updateSoundButtons() {
+        document.querySelectorAll('[data-action="toggle-sound"]').forEach((btn) => {
+          btn.innerHTML = progress.soundOn ? SVG_SOUND_ON : SVG_SOUND_OFF;
+          btn.setAttribute('aria-label', progress.soundOn ? 'Matikan suara' : 'Nyalakan suara');
+        });
+      }
+
+      function showView(id) {
+        document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
+        const target = document.getElementById('view-' + id);
+        if (target) target.classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      }
+
+      function openModal(id) {
+        document.getElementById(id).classList.add('open');
+      }
+      function closeModal(id) {
+        document.getElementById(id).classList.remove('open');
+      }
+
+      // Render Level Select
+      function renderLevels() {
+        const list = document.getElementById('level-list');
+        list.innerHTML = '';
+        LEVELS.forEach((lvl) => {
+          const isUnlocked = lvl.id === 1 || progress.levelStars[lvl.id - 1] > 0;
+          const stars = progress.levelStars[lvl.id] || 0;
+          const btn = document.createElement('button');
+          btn.className = 'level-card' + (isUnlocked ? '' : ' locked');
+          btn.type = 'button';
+          btn.disabled = !isUnlocked;
+          let starsHtml = '';
+          for (let s = 1; s <= 3; s++) {
+            starsHtml += `<span class="${s <= stars ? 'filled' : ''}">★</span>`;
+          }
+          btn.innerHTML = `
+            <div class="level-num">${isUnlocked ? lvl.id : '🔒'}</div>
+            <div class="level-info">
+              <div class="level-name">${lvl.title}</div>
+              <div class="level-desc">${isUnlocked ? lvl.desc : 'Terkunci. Selesaikan Level ' + (lvl.id - 1) + '.'}</div>
+              <div class="stars-inline">${starsHtml}</div>
+            </div>
+          `;
+          if (isUnlocked) {
+            btn.addEventListener('click', () => {
+              SFX.tap();
+              startLevel(lvl.id);
+            });
+          }
+          list.appendChild(btn);
+        });
+        const count = Object.keys(progress.unlocked).length;
+        document.getElementById('levels-collected-count').textContent = `${count} dari 19`;
+      }
+
+      // Start Level
+      function startLevel(levelId) {
+        const lvl = LEVELS.find((l) => l.id === levelId);
+        if (!lvl) return;
+        session.levelId = levelId;
+        session.order = shuffle(lvl.elements);
+        session.index = 0;
+        session.score = 0;
+        session.wrongTotal = 0;
+        session.wrongThisCard = 0;
+        session.placed = {};
+        lvl.groups.forEach((g) => { session.placed[g.id] = []; });
+        session.selectedSym = null;
+        session.busy = false;
+        renderPlayScreen();
+        showView('play');
+      }
+
+      function renderPlayScreen() {
+        const lvl = LEVELS.find((l) => l.id === session.levelId);
+        const currentSym = session.order[session.index];
+        const el = ELEMENTS[currentSym];
+
+        document.getElementById('play-level-eyebrow').textContent = `Level ${lvl.id}`;
+        document.getElementById('play-level-title').textContent = lvl.title;
+
+        // HUD
+        document.getElementById('hud-score').textContent = String(session.score);
+        const liveStars = calcStars(session.wrongTotal);
+        let starHtml = '';
+        for (let s = 1; s <= 3; s++) {
+          starHtml += `<span class="${s <= liveStars ? 'filled' : ''}">★</span>`;
+        }
+        document.getElementById('hud-stars').innerHTML = starHtml;
+        document.getElementById('hud-progress').textContent = `${session.index + 1}/${session.order.length}`;
+
+        // Riddle card
+        document.getElementById('riddle-tag').textContent = `Teka-teki ${session.index + 1}`;
+        document.getElementById('riddle-text').textContent = el.riddle;
+        const subEl = document.getElementById('riddle-sub');
+        subEl.className = 'riddle-sub';
+        if (session.wrongThisCard === 0) {
+          subEl.textContent = 'Tebak unsurnya, lalu seret (atau ketuk) ke golongannya.';
+        } else if (session.wrongThisCard === 1) {
+          subEl.classList.add('attempt');
+          subEl.textContent = 'Percobaan ke-2 bernilai 5 poin.';
+        } else {
+          subEl.classList.add('attempt');
+          subEl.textContent = 'Tidak apa-apa! Coba lagi dengan bantuan petunjuk.';
+        }
+
+        // Hint box
+        const hintBox = document.getElementById('hint-box');
+        const hintLabel = document.getElementById('hint-label');
+        const hintText = document.getElementById('hint-text');
+        hintBox.className = 'hint-box';
+        if (session.wrongThisCard === 1) {
+          hintBox.classList.add('show');
+          hintLabel.textContent = 'Petunjuk 1 · Jenis';
+          hintText.textContent = el.hint1 + ' Coba kartu lain atau periksa golongannya.';
+        } else if (session.wrongThisCard === 2) {
+          hintBox.classList.add('show', 'level-2');
+          hintLabel.textContent = 'Petunjuk 2 · Letak';
+          hintText.textContent = el.hint2;
+        } else if (session.wrongThisCard >= 3) {
+          hintBox.classList.add('show', 'level-3');
+          hintLabel.textContent = 'Petunjuk 3';
+          hintText.textContent = `Kolom yang benar (${el.group}) berkedip. Seret kartu ${el.sym} ke sana.`;
+        }
+
+        // Drop area
+        const dropArea = document.getElementById('drop-area');
+        dropArea.className = 'drop-area ' + (lvl.groups.length === 2 ? 'cols-2' : 'cols-8');
+        dropArea.innerHTML = '';
+        lvl.groups.forEach((g) => {
+          const col = document.createElement('div');
+          col.className = 'drop-col';
+          col.dataset.group = g.id;
+          if (session.wrongThisCard >= 3 && g.id === el.group) {
+            col.classList.add('hint-blink');
+          }
+          const items = session.placed[g.id] || [];
+          const itemsHtml = items.map((s) => {
+            const info = ELEMENTS[s];
+            return `
+              <div class="placed-chip" style="background:${GROUP_COLORS[info.cat]};">
+                <span class="sym">${info.sym}</span>
+                <span class="nm">${info.name}</span>
+              </div>
+            `;
+          }).join('');
+          col.innerHTML = `
+            <div class="drop-col-head">
+              <span class="drop-col-num">${g.id}</span>
+              ${g.label ? `<span class="drop-col-name">${g.label}</span>` : ''}
+            </div>
+            <div class="drop-col-items">${itemsHtml}</div>
+          `;
+          // Tap-to-place fallback
+          col.addEventListener('click', () => {
+            if (session.busy || !session.selectedSym) return;
+            handleDrop(session.selectedSym, g.id, col);
+          });
+          dropArea.appendChild(col);
+        });
+
+        // Card Bank
+        const bankGrid = document.getElementById('bank-grid');
+        bankGrid.innerHTML = '';
+        const placedAll = new Set(Object.values(session.placed).flat());
+        const remaining = lvl.elements.filter((s) => !placedAll.has(s));
+        remaining.forEach((sym) => {
+          const info = ELEMENTS[sym];
+          const card = document.createElement('div');
+          card.className = 'el-card' + (session.selectedSym === sym ? ' selected' : '');
+          card.style.background = GROUP_COLORS[info.cat];
+          card.dataset.sym = sym;
+          card.setAttribute('role', 'button');
+          card.setAttribute('tabindex', '0');
+          card.setAttribute('aria-label', `${info.sym} ${info.name}`);
+          card.innerHTML = `<span class="sym">${info.sym}</span><span class="nm">${info.name}</span>`;
+          attachDragAndTap(card, sym);
+          bankGrid.appendChild(card);
+        });
+      }
+
+      // Pointer Events Drag & Drop + Tap-to-Select
+      function attachDragAndTap(card, sym) {
+        let startX = 0;
+        let startY = 0;
+        let dragging = false;
+        let ghost = null;
+        let activeCol = null;
+
+        function clearOver() {
+          document.querySelectorAll('.drop-col.over').forEach((c) => c.classList.remove('over'));
+          activeCol = null;
+        }
+
+        function findColUnder(x, y) {
+          const els = document.elementsFromPoint(x, y);
+          for (const node of els) {
+            if (node.classList && node.classList.contains('drop-col')) return node;
+          }
+          return null;
+        }
+
+        card.addEventListener('pointerdown', (e) => {
+          if (session.busy) return;
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
+          startX = e.clientX;
+          startY = e.clientY;
+          dragging = false;
+          card.setPointerCapture(e.pointerId);
+
+          const onMove = (ev) => {
+            const dx = ev.clientX - startX;
+            const dy = ev.clientY - startY;
+            if (!dragging && Math.hypot(dx, dy) > 7) {
+              dragging = true;
+              session.selectedSym = sym;
+              card.classList.add('dragging-source');
+              ghost = card.cloneNode(true);
+              ghost.className = 'el-card drag-ghost';
+              ghost.style.background = card.style.background;
+              document.body.appendChild(ghost);
+              SFX.tap();
+            }
+            if (dragging && ghost) {
+              ev.preventDefault();
+              ghost.style.left = ev.clientX + 'px';
+              ghost.style.top = ev.clientY + 'px';
+              const col = findColUnder(ev.clientX, ev.clientY);
+              if (col !== activeCol) {
+                clearOver();
+                if (col) {
+                  col.classList.add('over');
+                  activeCol = col;
+                }
+              }
+            }
+          };
+
+          const onUp = (ev) => {
+            card.removeEventListener('pointermove', onMove);
+            card.removeEventListener('pointerup', onUp);
+            card.removeEventListener('pointercancel', onUp);
+            card.classList.remove('dragging-source');
+            if (ghost) {
+              ghost.remove();
+              ghost = null;
+            }
+            if (dragging) {
+              const dropCol = activeCol || findColUnder(ev.clientX, ev.clientY);
+              clearOver();
+              if (dropCol) {
+                handleDrop(sym, dropCol.dataset.group, dropCol);
+              }
+            } else {
+              // Tap-to-select toggle
+              session.selectedSym = session.selectedSym === sym ? null : sym;
+              SFX.tap();
+              document.querySelectorAll('.el-card').forEach((c) => {
+                c.classList.toggle('selected', c.dataset.sym === session.selectedSym);
+              });
+              document.getElementById('bank-tip').textContent = session.selectedSym
+                ? `Kartu ${session.selectedSym} dipilih → ketuk kolom`
+                : 'Seret / ketuk kartu';
+            }
+          };
+
+          card.addEventListener('pointermove', onMove, { passive: false });
+          card.addEventListener('pointerup', onUp);
+          card.addEventListener('pointercancel', onUp);
+        });
+      }
+
+      function handleDrop(sym, targetGroup, colEl) {
+        if (session.busy) return;
+        const targetSym = session.order[session.index];
+        const targetEl = ELEMENTS[targetSym];
+
+        if (sym === targetSym && targetGroup === targetEl.group) {
+          // CORRECT!
+          session.busy = true;
+          session.selectedSym = null;
+          let pts = 0;
+          if (session.wrongThisCard === 0) pts = 10;
+          else if (session.wrongThisCard === 1) pts = 5;
+          session.score += pts;
+          session.lastEarned = pts;
+          session.placed[targetGroup].push(sym);
+          progress.unlocked[sym] = true;
+          saveProgress();
+
+          colEl.classList.add('flash-ok');
+          const pop = document.createElement('div');
+          pop.className = 'score-pop';
+          pop.textContent = `+${pts}`;
+          colEl.appendChild(pop);
+
+          document.getElementById('hud-score').textContent = String(session.score);
+          const subEl = document.getElementById('riddle-sub');
+          subEl.className = 'riddle-sub correct';
+          subEl.textContent = 'Benar!';
+
+          SFX.correct();
+          launchConfetti();
+
+          setTimeout(() => {
+            session.busy = false;
+            openExplainScreen(sym, pts);
+          }, 950);
+        } else {
+          // WRONG
+          session.wrongTotal += 1;
+          session.wrongThisCard += 1;
+          SFX.wrong();
+          colEl.classList.add('flash-bad');
+          const srcCard = document.querySelector(`.el-card[data-sym="${sym}"]`);
+          if (srcCard) srcCard.classList.add('wrong-shake');
+          setTimeout(() => {
+            colEl.classList.remove('flash-bad');
+            renderPlayScreen();
+          }, 380);
+        }
+      }
+
+      // Explanation Screen
+      function openExplainScreen(sym, pts) {
+        const info = ELEMENTS[sym];
+        document.getElementById('exp-title').textContent = `Benar! ${info.sym} · ${info.name}`;
+        document.getElementById('exp-pts').textContent = `+${pts} poin`;
+        const badge = document.getElementById('exp-badge');
+        badge.textContent = info.sym;
+        badge.style.background = GROUP_COLORS[info.cat];
+
+        document.getElementById('exp-c1').textContent = info.c1;
+        document.getElementById('exp-c2').textContent = info.c2;
+        document.getElementById('exp-c3').textContent = info.c3;
+        document.getElementById('exp-around-title').textContent = info.aroundTitle;
+        document.getElementById('exp-around-text').textContent = info.aroundText;
+
+        // Card 1 open, cards 2 & 3 collapsed
+        document.getElementById('ct-c1').classList.add('open');
+        document.getElementById('ct-c2').classList.remove('open');
+        document.getElementById('ct-c3').classList.remove('open');
+        document.querySelector('#ct-c2 .ct-card-state').textContent = 'ketuk untuk membuka';
+        document.querySelector('#ct-c3 .ct-card-state').textContent = 'ketuk untuk membuka';
+
+        showView('explain');
+      }
+
+      ['ct-c2', 'ct-c3'].forEach((id) => {
+        const card = document.getElementById(id);
+        card.addEventListener('click', () => {
+          const isOpen = card.classList.toggle('open');
+          card.classList.remove('flip-anim');
+          void card.offsetWidth;
+          card.classList.add('flip-anim');
+          card.querySelector('.ct-card-state').textContent = isOpen ? 'terbuka' : 'ketuk untuk membuka';
+          SFX.flip();
+        });
+      });
+
+      document.getElementById('btn-exp-next').addEventListener('click', () => {
+        SFX.tap();
+        const lvl = LEVELS.find((l) => l.id === session.levelId);
+        if (session.index + 1 < session.order.length) {
+          session.index += 1;
+          session.wrongThisCard = 0;
+          session.selectedSym = null;
+          renderPlayScreen();
+          showView('play');
+        } else if (lvl.hasMission) {
+          openMissionScreen();
+        } else {
+          openResultScreen();
+        }
+      });
+
+      // Mission Screen
+      function openMissionScreen() {
+        session.selectedMaterial = progress.lastMission ? progress.lastMission.matId : null;
+        const list = document.getElementById('material-list');
+        list.innerHTML = '';
+        MATERIALS.forEach((m) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'mat-card' + (session.selectedMaterial === m.id ? ' selected' : '');
+          btn.innerHTML = `
+            <div class="mat-name">${m.name}</div>
+            <div class="mat-detail">
+              <b>Manfaat:</b> ${m.manfaat} · <b>Biaya:</b> ${m.biaya}<br />
+              <b>Risiko:</b> ${m.risiko}
+            </div>
+          `;
+          btn.addEventListener('click', () => {
+            session.selectedMaterial = m.id;
+            SFX.tap();
+            list.querySelectorAll('.mat-card').forEach((c) => c.classList.remove('selected'));
+            btn.classList.add('selected');
+            document.getElementById('mission-error').textContent = '';
+          });
+          list.appendChild(btn);
+        });
+        document.getElementById('mission-reason').value = progress.lastMission ? progress.lastMission.reason : '';
+        document.getElementById('mission-error').textContent = '';
+        showView('mission');
+      }
+
+      document.getElementById('btn-mission-submit').addEventListener('click', () => {
+        const err = document.getElementById('mission-error');
+        const reason = document.getElementById('mission-reason').value.trim();
+        if (!session.selectedMaterial) {
+          err.textContent = 'Pilih salah satu bahan terlebih dahulu.';
+          return;
+        }
+        if (reason.length < 10) {
+          err.textContent = 'Tulis alasan singkat minimal 10 karakter.';
+          return;
+        }
+        err.textContent = '';
+        const mat = MATERIALS.find((m) => m.id === session.selectedMaterial);
+        progress.lastMission = { matId: mat.id, matName: mat.name, reason };
+        saveProgress();
+
+        document.getElementById('fb-choice').textContent = mat.name;
+        document.getElementById('fb-reason').textContent = reason;
+        SFX.flip();
+        showView('mission-fb');
+      });
+
+      document.getElementById('btn-copy-mission').addEventListener('click', () => {
+        if (!progress.lastMission) return;
+        const text = `Misi Pilih Bahan (Pagar Sekolah)\nPilihan: ${progress.lastMission.matName}\nAlasan: ${progress.lastMission.reason}`;
+        const fallbackCopy = () => {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            document.execCommand('copy');
+            showToast('Jawaban tersalin!');
+          } catch (e) {
+            showToast('Gagal menyalin otomatis. Salin manual.');
+          }
+          ta.remove();
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast('Jawaban tersalin!')).catch(fallbackCopy);
+        } else {
+          fallbackCopy();
+        }
+        SFX.tap();
+      });
+
+      document.getElementById('btn-mission-result').addEventListener('click', () => {
+        SFX.tap();
+        openResultScreen();
+      });
+
+      // Result Screen
+      let scoreAnimTimer = null;
+      function openResultScreen() {
+        const lvl = LEVELS.find((l) => l.id === session.levelId);
+        const maxScore = lvl.elements.length * 10;
+        const stars = calcStars(session.wrongTotal);
+
+        if (stars > (progress.levelStars[lvl.id] || 0)) progress.levelStars[lvl.id] = stars;
+        if (session.score > (progress.levelBestScore[lvl.id] || 0)) progress.levelBestScore[lvl.id] = session.score;
+        saveProgress();
+
+        document.getElementById('res-eyebrow').textContent = 'Level Selesai!';
+        document.getElementById('res-title').textContent = `Hasil Level ${lvl.id} · ${lvl.title}`;
+        document.getElementById('res-takeaway').innerHTML = `<strong>Ingat:</strong> ${lvl.takeaway}`;
+
+        // Chips
+        const chipsWrap = document.getElementById('res-chips');
+        chipsWrap.innerHTML = lvl.elements.map((s) => {
+          const info = ELEMENTS[s];
+          return `
+            <div class="placed-chip" style="background:${GROUP_COLORS[info.cat]};width:58px;">
+              <span class="sym">${info.sym}</span>
+              <span class="nm">${info.name}</span>
+            </div>
+          `;
+        }).join('');
+
+        // Next button label
+        const nextBtn = document.getElementById('btn-res-next');
+        if (lvl.id < 3) {
+          nextBtn.textContent = 'Level Berikutnya';
+          nextBtn.onclick = () => {
+            SFX.tap();
+            startLevel(lvl.id + 1);
+          };
+        } else {
+          nextBtn.textContent = 'Lihat Koleksi Unsur';
+          nextBtn.onclick = () => {
+            SFX.tap();
+            renderCollection();
+            showView('collection');
+          };
+        }
+
+        // Animate stars & score
+        const starSpans = document.querySelectorAll('#res-stars span');
+        starSpans.forEach((sp) => sp.classList.remove('filled'));
+        showView('result');
+        SFX.fanfare();
+        for (let i = 0; i < stars; i++) {
+          setTimeout(() => {
+            if (starSpans[i]) starSpans[i].classList.add('filled');
+          }, 220 + i * 260);
+        }
+
+        clearInterval(scoreAnimTimer);
+        const scoreEl = document.getElementById('res-score');
+        let cur = 0;
+        const step = Math.max(1, Math.ceil(session.score / 18));
+        scoreEl.textContent = `0/${maxScore}`;
+        scoreAnimTimer = setInterval(() => {
+          cur += step;
+          if (cur >= session.score) {
+            cur = session.score;
+            clearInterval(scoreAnimTimer);
+          }
+          scoreEl.textContent = `${cur}/${maxScore}`;
+        }, 35);
+      }
+
+      document.getElementById('btn-res-retry').addEventListener('click', () => {
+        SFX.tap();
+        startLevel(session.levelId);
+      });
+
+      // Collection Screen
+      function renderCollection() {
+        const grid = document.getElementById('col-grid');
+        grid.innerHTML = '';
+        const allSyms = Object.keys(ELEMENTS);
+        const unlockedCount = allSyms.filter((s) => progress.unlocked[s]).length;
+        document.getElementById('col-count').textContent = `${unlockedCount} dari 19 unsur terkumpul`;
+
+        allSyms.forEach((sym) => {
+          const info = ELEMENTS[sym];
+          const isOpen = Boolean(progress.unlocked[sym]);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'col-tile' + (isOpen ? '' : ' locked');
+          if (isOpen) {
+            btn.style.background = GROUP_COLORS[info.cat];
+            btn.innerHTML = `
+              <span class="z">${info.z}</span>
+              <span class="sym">${info.sym}</span>
+              <span class="nm">${info.name}</span>
+            `;
+            btn.addEventListener('click', () => {
+              SFX.tap();
+              openElementModal(info);
+            });
+          } else {
+            btn.disabled = true;
+            btn.innerHTML = `<span class="sym">?</span>`;
+          }
+          grid.appendChild(btn);
+        });
+      }
+
+      function openElementModal(info) {
+        document.getElementById('el-modal-title').textContent = `${info.sym} · ${info.name}`;
+        document.getElementById('el-modal-sub').textContent = `Golongan ${info.group} · Periode ${info.period} · ${info.catLabel}`;
+        const badge = document.getElementById('el-modal-badge');
+        badge.textContent = info.sym;
+        badge.style.background = GROUP_COLORS[info.cat];
+        document.getElementById('el-modal-c1').textContent = info.c1;
+        document.getElementById('el-modal-c2').textContent = info.c2;
+        document.getElementById('el-modal-c3').textContent = info.c3;
+        document.getElementById('el-modal-around-title').textContent = info.aroundTitle;
+        document.getElementById('el-modal-around-text').textContent = info.aroundText;
+        openModal('modal-element');
+      }
+
+      // Wire global buttons
+      document.querySelectorAll('[data-action="toggle-sound"]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          progress.soundOn = !progress.soundOn;
+          saveProgress();
+          updateSoundButtons();
+          if (progress.soundOn) SFX.tap();
+        });
+      });
+
+      document.querySelectorAll('[data-nav]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          SFX.tap();
+          const dest = btn.dataset.nav;
+          if (dest === 'levels') renderLevels();
+          if (dest === 'collection') renderCollection();
+          showView(dest);
+        });
+      });
+
+      document.getElementById('btn-home-play').addEventListener('click', () => {
+        SFX.tap();
+        if (!progress.guideSeen) {
+          openModal('modal-guide');
+        } else {
+          renderLevels();
+          showView('levels');
+        }
+      });
+
+      document.getElementById('btn-home-guide').addEventListener('click', () => {
+        SFX.tap();
+        openModal('modal-guide');
+      });
+
+      document.getElementById('btn-guide-ok').addEventListener('click', () => {
+        SFX.tap();
+        const firstTime = !progress.guideSeen;
+        progress.guideSeen = true;
+        saveProgress();
+        closeModal('modal-guide');
+        if (firstTime) {
+          renderLevels();
+          showView('levels');
+        }
+      });
+
+      document.getElementById('btn-home-collection').addEventListener('click', () => {
+        SFX.tap();
+        renderCollection();
+        showView('collection');
+      });
+
+      document.getElementById('btn-home-about').addEventListener('click', () => {
+        SFX.tap();
+        showView('about');
+      });
+
+      document.getElementById('btn-el-modal-close').addEventListener('click', () => {
+        SFX.tap();
+        closeModal('modal-element');
+      });
+
+      document.getElementById('btn-reset-open').addEventListener('click', () => {
+        SFX.tap();
+        openModal('modal-reset');
+      });
+
+      document.getElementById('btn-reset-cancel').addEventListener('click', () => {
+        SFX.tap();
+        closeModal('modal-reset');
+      });
+
+      document.getElementById('btn-reset-confirm').addEventListener('click', () => {
+        progress = JSON.parse(JSON.stringify(DEFAULT_PROGRESS));
+        saveProgress();
+        updateSoundButtons();
+        closeModal('modal-reset');
+        showToast('Progres berhasil direset.');
+        showView('home');
+      });
+
+      // Close modals on backdrop tap
+      ['modal-guide', 'modal-element', 'modal-reset'].forEach((id) => {
+        document.getElementById(id).addEventListener('click', (e) => {
+          if (e.target.id === id) closeModal(id);
+        });
+      });
+
+      // Init
+      updateSoundButtons();
+      renderLevels();
+    })();
+  </script>
+</body>
+</html>
