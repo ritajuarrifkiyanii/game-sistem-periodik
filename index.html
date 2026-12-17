@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><title>Game Sistem Periodik Unsur</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f6f4;--sf:#fff;--ink:#12302f;--mu:#5b7270;--ac:#e8730c;--ok:#1f9d63;--no:#d6453d;--bl:#2f6fd6;--ln:#cfdcd8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1f1e;--sf:#173432;--ink:#e8f3f0;--mu:#97b3ae;--ln:#2d4f4b}}
+*{box-sizing:border-box}html{height:100%}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;display:flex;justify-content:center}
+#app{width:100%;max-width:480px;min-height:100vh;padding:14px 14px 28px;position:relative}
+h1,h2,h3{font-family:'Bricolage Grotesque',system-ui,sans-serif;margin:0;line-height:1.15}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:10px 16px;background:var(--ink);color:var(--bg);font-weight:600}
+button.sec{background:transparent;color:var(--ink);border:2px solid var(--ln)}
+button.acc{background:var(--ac);color:#fff}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:12px}.top h2{flex:1;font-size:18px}
+.ic{min-width:44px;padding:6px}
+.card{background:var(--sf);border:2px solid var(--ln);border-radius:14px;padding:12px 14px}
+.stack{display:grid;gap:10px}
+.hero{padding:26px 0 10px}.hero h1{font-size:34px;font-weight:800}.hero p{color:var(--mu)}
+.tiles{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0}
+.el{width:56px;height:60px;border-radius:8px;border:2px solid;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Bricolage Grotesque',sans-serif;touch-action:none;user-select:none;background:var(--sf);line-height:1.1}
+.el b{font-size:20px}.el i{font-style:normal;font-size:11px}.el small{font-size:10px;color:var(--mu)}
+.k0{border-color:#d9534f}.k1{border-color:#e8a317}.k2{border-color:#1f9d63}.k3{border-color:#2f6fd6}.k4{border-color:#8a5ad6}.k5{border-color:#7b8c89}
+.lv{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--sf);color:var(--ink);border:2px solid var(--ln)}
+.lv[disabled]{opacity:.5}.lv .n{font:800 26px 'Bricolage Grotesque';color:var(--ac)}
+.hud{display:flex;justify-content:space-between;font-weight:600;font-size:14px;margin-bottom:8px}
+.riddle{background:var(--ink);color:var(--bg);border-radius:14px;padding:14px;margin-bottom:12px;animation:dn .4s}
+.riddle small{opacity:.7}.riddle p{margin:4px 0 0;font:700 20px 'Bricolage Grotesque'}
+@keyframes dn{from{transform:translateY(-14px);opacity:0}}
+.cols{display:grid;gap:8px;margin-bottom:12px}
+.col{min-height:92px;border:2px dashed var(--ln);border-radius:12px;padding:6px 4px;text-align:center;font-size:12px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--sf);transition:.15s}
+.col span{color:var(--mu);font-weight:400;font-size:11px}
+.col.over{border-color:var(--ac);background:rgba(232,115,12,.15)}.col.over::after{content:"Lepaskan di sini";font-size:11px;color:var(--ac)}
+.col.good{border-color:var(--ok);background:rgba(31,157,99,.2)}.col.bad{border-color:var(--no);background:rgba(214,69,61,.2);animation:sh .3s}
+.col.blink{animation:bk .6s 4;border-color:var(--ac)}
+@keyframes bk{50%{background:rgba(232,115,12,.35)}}@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.bank{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:10px;border-radius:14px;background:rgba(127,150,145,.15);min-height:80px}
+.bank .el{cursor:grab;width:62px;height:66px}
+.ghost{position:fixed;z-index:50;pointer-events:none;transform:translate(-50%,-60%) scale(1.1);box-shadow:0 10px 24px rgba(0,0,0,.3)}
+.hint{margin-top:10px;border-left:5px solid var(--ac);animation:dn .3s}
+.pop{position:fixed;z-index:60;font:800 28px 'Bricolage Grotesque';color:var(--ok);pointer-events:none;animation:up 1s forwards}
+@keyframes up{to{transform:translateY(-70px);opacity:0}}
+.cf{position:fixed;top:-10px;z-index:60;width:9px;height:14px;pointer-events:none;animation:fl 1.6s forwards}
+@keyframes fl{to{transform:translateY(105vh) rotate(540deg);opacity:.6}}
+.ov{position:fixed;inset:0;background:rgba(10,25,24,.6);z-index:40;display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:100%;max-width:480px;max-height:92vh;overflow:auto;background:var(--bg);border-radius:20px 20px 0 0;padding:18px 14px calc(18px + env(safe-area-inset-bottom,0px))}
+.fc{width:100%;text-align:left;background:var(--sf);color:var(--ink);border:2px solid var(--ln);border-radius:12px;padding:12px 14px}
+.fc.shut{background:var(--ln);color:var(--mu)}.fc b{display:block}
+.fc.show{animation:fp .4s}@keyframes fp{from{transform:rotateX(90deg)}}
+.ar{background:#fff3c4;color:#4a3a00;border-radius:12px;padding:10px 14px}
+.stars{font-size:34px;color:var(--ac);letter-spacing:4px}
+.col2{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.col2 .el{width:100%;height:76px}.col2 .el.off{opacity:.45;border-style:dashed;color:var(--mu);border-color:var(--ln)}
+.opt{width:100%;text-align:left;background:var(--sf);color:var(--ink);border:2px solid var(--ln);display:block}
+.opt.sel{border-color:var(--bl);transform:translateY(-3px);box-shadow:0 6px 0 -2px var(--bl)}
+textarea{width:100%;min-height:110px;font:inherit;padding:10px;border-radius:12px;border:2px solid var(--ln);background:var(--sf);color:var(--ink)}
+ol{padding-left:20px;margin:6px 0}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><div id="app"></div>
+<script>
+const K=['Alkali','Alkali tanah','Halogen','Gas mulia','Logam transisi','Lainnya'];
+// [sym,nama,Z,Ar,gol,periode,kelompok,teka-teki,petunjuk jenis,sifat,risiko,di sekitarmu]
+const E={
+Li:['Li','Litium',3,'6,94','IA',2,0,'Aku ada di baterai ponsel.','logam yang sangat ringan dan reaktif.','Alkali: logam lunak, ringan, reaktif.','Baterai litium efisien, tetapi bisa terbakar bila rusak atau panas.','Baterai ponsel: litium dipakai karena ringan dan menyimpan banyak energi.'],
+Na:['Na','Natrium',11,'22,99','IA',3,0,'Aku ada di garam dapur.','logam yang lunak dan sangat reaktif.','Alkali: logam lunak, sangat reaktif, bereaksi hebat dengan air.','Garam (NaCl) aman dimakan, tetapi logam Na berbahaya bila kena air.','Garam dapur: sifat unsur tidak sama dengan sifat senyawanya.'],
+K:['K','Kalium',19,'39,10','IA',4,0,'Aku ada di pupuk dan pisang.','logam yang lunak dan lebih reaktif dari natrium.','Alkali: segolongan dengan Na, sifatnya mirip tetapi lebih reaktif.','Ion kalium dibutuhkan tubuh dan tanaman, tetapi logam K bereaksi keras dengan air.','Pupuk dan pisang mengandung senyawa kalium, bukan logam K.'],
+Mg:['Mg','Magnesium',12,'24,31','IIA',3,1,'Aku membuat kembang api menyala putih terang.','logam yang ringan dan terbakar dengan cahaya terang.','Alkali tanah: logam lebih keras dari alkali, cukup reaktif.','Paduan Mg ringan dan kuat, tetapi serbuk Mg mudah terbakar.','Kembang api dan lampu blitz lama memakai magnesium.'],
+Ca:['Ca','Kalsium',20,'40,08','IIA',4,1,'Aku ada di tulang dan susu.','logam yang cukup reaktif dan berada di golongan dua.','Alkali tanah: reaktif, membentuk ion 2+.','Kalsium menguatkan tulang; logam Ca bereaksi dengan air.','Susu, tulang, dan kapur mengandung kalsium dalam bentuk senyawa.'],
+F:['F','Fluor',9,'19,00','VIIA',2,2,'Aku ada di pasta gigi untuk melindungi gigi.','nonlogam yang paling reaktif.','Halogen: nonlogam sangat reaktif, F paling reaktif.','Fluorida dalam takaran kecil melindungi gigi; gas F2 sangat beracun.','Pasta gigi memakai senyawa fluorida, bukan gas fluor.'],
+Cl:['Cl','Klor',17,'35,45','VIIA',3,2,'Aku ada di air kolam renang.','nonlogam reaktif berbau tajam.','Halogen: reaktif, mematikan kuman.','Membersihkan kuman, tetapi berbahaya bila takarannya berlebih.','Air kolam renang: klorin harus dalam takaran tepat.'],
+Br:['Br','Brom',35,'79,90','VIIA',4,2,'Aku cairan merah cokelat berbau tajam.','nonlogam yang berwujud cair pada suhu kamar.','Halogen: reaktif, segolongan dengan F dan Cl.','Senyawa brom dipakai pemadam api, tetapi uapnya beracun.','Senyawa brom pernah dipakai sebagai penghambat api.'],
+He:['He','Helium',2,'4,00','VIIIA',1,3,'Aku mengisi balon yang melayang.','gas yang sangat ringan dan tidak mudah bereaksi.','Gas mulia: sangat stabil, tidak reaktif.','Aman karena tidak mudah terbakar, tetapi terlalu banyak menghirupnya mengurangi oksigen.','Balon udara pesta: helium lebih ringan dari udara.'],
+Ne:['Ne','Neon',10,'20,18','VIIIA',2,3,'Aku menyala jingga-merah di lampu neon.','gas yang tidak mudah bereaksi.','Gas mulia: tidak mudah bereaksi, sehingga aman di dalam lampu.','Stabil dan aman, tetapi tidak dapat dipakai untuk membuat senyawa.','Lampu neon: dipakai karena gas mulia tidak mudah bereaksi, sedangkan Na tidak.'],
+Ar:['Ar','Argon',18,'39,95','VIIIA',3,3,'Aku mengisi bola lampu pijar.','gas yang tidak reaktif dan melimpah di udara.','Gas mulia: tidak reaktif, melindungi filamen dari oksigen.','Aman dan stabil; dalam ruang tertutup dapat menggantikan oksigen.','Bola lampu pijar berisi argon agar filamen tidak terbakar.'],
+H:['H','Hidrogen',1,'1,008','IA',1,5,'Aku unsur teringan dan ada di dalam air.','gas paling ringan; berada di golongan IA tetapi bukan logam.','Hidrogen: nonlogam, mudah terbakar.','Calon bahan bakar bersih, tetapi mudah meledak bila bercampur udara.','Air (H2O) mengandung hidrogen yang sifatnya berbeda dari gasnya.'],
+Al:['Al','Aluminium',13,'26,98','IIIA',3,5,'Aku ada di kaleng minuman dan foil.','logam ringan yang tahan karat.','Logam golongan IIIA: ringan, membentuk lapisan oksida pelindung.','Ringan dan tahan karat, tetapi pembuatannya butuh banyak energi.','Kaleng dan foil: ringan dan tidak mudah berkarat.'],
+C:['C','Karbon',6,'12,01','IVA',2,5,'Aku ada di pensil dan arang.','nonlogam yang dapat berbentuk grafit atau berlian.','Nonlogam golongan IVA: membentuk banyak senyawa.','Dasar bahan bakar dan makanan, tetapi pembakarannya melepas CO2.','Pensil (grafit) dan arang sama-sama karbon.'],
+N:['N','Nitrogen',7,'14,01','VA',2,5,'Aku mengisi sekitar 78% udara.','gas tidak berwarna yang paling banyak di udara.','Nonlogam golongan VA: N2 tidak mudah bereaksi.','Penting untuk pupuk, tetapi limpasan pupuk mencemari air.','Udara: sebagian besar nitrogen.'],
+O:['O','Oksigen',8,'16,00','VIA',2,5,'Aku gas yang kamu hirup untuk hidup.','nonlogam reaktif yang membuat zat terbakar.','Nonlogam golongan VIA: reaktif, mendukung pembakaran.','Penting untuk bernapas, tetapi mempercepat kebakaran dan perkaratan.','Napasmu dan api lilin sama-sama butuh oksigen.'],
+Fe:['Fe','Besi',26,'55,85','VIIIB',4,4,'Aku ada di paku dan jembatan.','logam keras yang dapat berkarat.','Logam transisi: keras, kuat, dapat berkarat.','Kuat dan murah, tetapi berkarat bila kena air dan udara.','Paku dan jembatan: kuat, tetapi perlu dilindungi dari karat.'],
+Cu:['Cu','Tembaga',29,'63,55','IB',4,4,'Aku ada di kabel listrik.','logam berwarna kemerahan, penghantar listrik yang baik.','Logam transisi: penghantar listrik dan panas yang baik.','Penghantar bagus, tetapi lebih mahal dari besi.','Kabel listrik dan koin.'],
+Zn:['Zn','Seng',30,'65,38','IIB',4,4,'Aku melapisi atap agar tidak berkarat.','logam yang melindungi besi dari karat.','Logam transisi: lebih mudah teroksidasi daripada besi.','Melindungi besi, tetapi bila lapisannya rusak perlindungan berkurang.','Atap seng dan pagar besi berlapis seng.']};
+const LV=[{n:'Logam Reaktif',d:'Golongan IA dan IIA',cols:['IA','IIA'],cs:['Alkali','Alkali tanah'],c:['Li','Na','K','Mg','Ca']},
+{n:'Halogen dan Gas Mulia',d:'Golongan VIIA dan VIIIA',cols:['VIIA','VIIIA'],cs:['Halogen','Gas mulia'],c:['F','Cl','Br','He','Ne','Ar']},
+{n:'Tantangan Campuran',d:'8 golongan + Misi Pilih Bahan',cols:['IA','IIIA','IVA','VA','VIA','IB','IIB','VIIIB'],cs:['','','','','','','',''],c:['H','Al','C','N','O','Fe','Cu','Zn']}];
+const MAT=[['Besi (Fe)','Manfaat: kuat. Biaya: murah. Risiko: berkarat bila kena air dan udara.'],['Aluminium (Al)','Manfaat: ringan, tahan karat. Biaya: lebih mahal. Risiko: pembuatannya butuh banyak energi.'],['Besi berlapis seng (Fe + Zn)','Manfaat: kuat, tahan karat. Biaya: sedang. Risiko: lapisan rusak, perlindungan berkurang.']];
+const $=s=>document.querySelector(s),app=$('#app');
+let SV={stars:[0,0,0],col:[],seen:0,snd:1};
+try{SV=Object.assign(SV,JSON.parse(localStorage.getItem('spu')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('spu',JSON.stringify(SV))}catch(e){}};
+let S={},AC;
+function beep(f,d,t){if(!SV.snd)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.type=t||'sine';g.gain.value=.08;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.stop(AC.currentTime+d)}catch(e){}}
+const tile=(s,cls='')=>{const e=E[s];return `<div class="el k${e[6]} ${cls}" data-s="${s}"><b>${s}</b><i>${e[1]}</i></div>`};
+const snd=()=>`<button class="sec ic" aria-label="Suara" onclick="SV.snd=!SV.snd;save();this.textContent=SV.snd?'♪':'✕'">${SV.snd?'♪':'✕'}</button>`;
+const top=(t,back)=>`<div class="top"><button class="sec ic" aria-label="Kembali" onclick="${back}">←</button><h2>${t}</h2>${snd()}</div>`;
+function home(){app.innerHTML=`<div class="hero"><h1>Game Sistem Periodik Unsur</h1><p>Drag and Drop · Chemical Thinking</p></div>
+<p>Jadilah peneliti material. Tebak unsur dari benda di sekitarmu, lalu tempatkan pada tabel periodik.</p>
+<div class="tiles">${['Li','Na','Mg','Fe','Cl','Ne','C'].map(s=>tile(s)).join('')}<div class="el k5"><b>?</b></div></div>
+<div class="stack"><button class="acc" onclick="levels()">Mulai Bermain</button><button class="sec" onclick="howto()">Petunjuk</button><button class="sec" onclick="coll()">Koleksi Unsur</button><button class="sec" onclick="about()">Tentang Media</button></div>`;
+if(!SV.seen){SV.seen=1;save();howto()}}
+function sheet(h){const o=document.createElement('div');o.className='ov';o.innerHTML=`<div class="sheet">${h}</div>`;document.body.appendChild(o);return o}
+function howto(){const o=sheet(`<h2>Cara Bermain</h2><ol><li>Baca teka-teki. Kartu menunjuk benda sehari-hari.</li><li>Tebak unsurnya dan pilih kartu dari bank di bawah.</li><li>Seret kartu ke kolom golongan yang tepat.</li><li>Baca penjelasan lalu tekan Lanjut.</li></ol><div class="card"><b>Salah? Tenang.</b> Kartu kembali dan muncul petunjuk. Makin sedikit salah, makin banyak bintang.</div><br><button class="acc" style="width:100%">Mengerti</button>`);o.querySelector('button').onclick=()=>o.remove()}
+function about(){const o=sheet(`<h2>Tentang Media</h2><p>Media pembelajaran sistem periodik unsur kelas X berbasis chemical thinking: investigasi (teka-teki), penjelasan (tiga kartu), dan evaluasi (Misi Pilih Bahan). Disusun oleh Farida Fatwasari Agustin, Pendidikan Kimia. Skor dan koleksi hanya disimpan di perangkatmu.</p><button class="acc" style="width:100%">Tutup</button>`);o.querySelector('button').onclick=()=>o.remove()}
+function levels(){const un=SV.col.length;app.innerHTML=top('Pilih Level','home()')+`<div class="stack">${LV.map((l,i)=>{const lock=i>0&&!SV.stars[i-1];return `<button class="lv" ${lock?'disabled':''} onclick="play(${i})"><span class="n">${lock?'🔒':i+1}</span><span><b>${l.n}</b><br><small>${l.d} · ${l.c.length} unsur</small><br>${lock?'<small>Terkunci. Selesaikan level sebelumnya.</small>':'<span style="color:var(--ac)">'+'★'.repeat(SV.stars[i])+'☆'.repeat(3-SV.stars[i])+'</span>'}</span></button>`}).join('')}</div><p style="text-align:center;color:var(--mu)">Unsur terkumpul: ${un} dari 19</p>`}
+function play(l){S={l,i:0,err:0,score:0,att:0,left:[...LV[l].c]};draw()}
+function draw(){const L=LV[S.l],cur=L.c[S.i],e=E[cur],bank=[...S.left].sort((a,b)=>a>b?1:-1);
+app.innerHTML=top('Level '+(S.l+1)+' · '+L.n,'levels()')+`<div class="hud"><span>Skor ${S.score}</span><span>Bintang ${'★'.repeat(stars())}${'☆'.repeat(3-stars())}</span><span>Kartu ${S.i}/${L.c.length}</span></div>
+<div class="riddle"><small>Teka-teki ${S.i+1}</small><p>${e[7]}</p><small>Tebak unsurnya, lalu seret ke golongannya.</small></div>
+<div class="cols" style="grid-template-columns:repeat(${L.cols.length>4?4:L.cols.length},1fr)">${L.cols.map((g,k)=>`<div class="col" data-g="${g}">${g}<span>${L.cs[k]}</span><div data-p></div></div>`).join('')}</div>
+<div id="hint"></div><p style="margin:10px 0 4px;font-weight:600">Bank kartu unsur</p><div class="bank">${bank.map(s=>tile(s)).join('')}</div>`;
+L.c.slice(0,S.i).forEach(s=>{const c=document.querySelector(`.col[data-g="${E[s][4]}"] [data-p]`);if(c)c.innerHTML+=`<b>${s}</b> `});
+document.querySelectorAll('.bank .el').forEach(el=>el.onpointerdown=ev=>drag(ev,el))}
+const stars=()=>S.err<=1?3:S.err<=3?2:1;
+function drag(ev,el){ev.preventDefault();const g=el.cloneNode(true);g.classList.add('ghost');document.body.appendChild(g);el.style.opacity=.3;let over=null;
+const mv=e=>{g.style.left=e.clientX+'px';g.style.top=e.clientY+'px';g.hidden=true;const t=document.elementFromPoint(e.clientX,e.clientY);g.hidden=false;const c=t&&t.closest('.col');if(over!==c){over&&over.classList.remove('over');over=c;c&&c.classList.add('over')}};
+mv(ev);const up=e=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);g.remove();el.style.opacity=1;over&&over.classList.remove('over');if(over)check(el.dataset.s,over,e)};
+addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)}
+function check(s,col,e){const cur=LV[S.l].c[S.i],ok=s===cur&&col.dataset.g===E[cur][4];
+if(ok){const pts=S.att===0?10:S.att===1?5:0;S.score+=pts;col.classList.add('good');beep(660,.3);beep(990,.5);pop('+'+pts,e);conf();setTimeout(()=>explain(cur),900)}
+else{S.err++;S.att++;col.classList.add('bad');beep(160,.35,'square');setTimeout(()=>col.classList.remove('bad'),500);hint()}}
+function hint(){const cur=E[LV[S.l].c[S.i]],L=LV[S.l],gi=L.cols.indexOf(cur[4]),r=gi/(L.cols.length-1);const h=$('#hint');
+if(S.att===1)h.innerHTML=`<div class="card hint"><b>Petunjuk 1 · Jenis</b><br>Unsur ini ${cur[8]} Coba kartu lain. Percobaan ke-2 bernilai 5 poin.</div>`;
+else if(S.att===2)h.innerHTML=`<div class="card hint"><b>Petunjuk 2 · Letak</b><br>Coba lihat bagian ${r<.34?'kiri':r>.66?'kanan':'tengah'} tabel. Percobaan berikutnya bernilai 0 poin.</div>`;
+else{h.innerHTML=`<div class="card hint"><b>Petunjuk 3</b><br>Kolom yang benar berkedip.</div>`;const c=document.querySelector(`.col[data-g="${cur[4]}"]`);c&&c.classList.add('blink')}}
+function pop(t,e){const d=document.createElement('div');d.className='pop';d.textContent=t;d.style.left=e.clientX-20+'px';d.style.top=e.clientY-40+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),1000)}
+function conf(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;for(let i=0;i<24;i++){const d=document.createElement('div');d.className='cf';d.style.left=Math.random()*100+'vw';d.style.background=['#e8730c','#1f9d63','#2f6fd6','#e8a317'][i%4];d.style.animationDelay=Math.random()*.3+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}}
+function explain(s){const e=E[s];if(!SV.col.includes(s)){SV.col.push(s);save()}
+const o=sheet(`<h3>Benar! ${s} · ${e[1]}</h3><p style="color:var(--ok);font-weight:600;margin:2px 0 10px">${S.att===0?'+10':S.att===1?'+5':'+0'} poin</p><div class="stack">
+<div class="fc"><b>1 · Identitas</b>Nomor atom ${e[2]}, Ar ${e[3]}. Golongan ${e[4]}, periode ${e[5]}. Termasuk ${K[e[6]].toLowerCase()}.</div>
+<button class="fc shut" data-c><b>2 · Letak dan sifat</b>Ketuk untuk membuka</button><button class="fc shut" data-c><b>3 · Manfaat dan risiko</b>Ketuk untuk membuka</button>
+<div class="ar"><b>Di sekitarmu</b><br>${e[11]}</div><button class="acc">Lanjut</button></div>`);
+const body=[e[9],e[10]];o.querySelectorAll('[data-c]').forEach((b,k)=>{const f=()=>{beep(500,.15);b.className='fc show';b.lastChild.textContent=body[k]};b.onclick=f;if(k===0)setTimeout(f,500)});
+o.querySelector('.acc').onclick=()=>{o.remove();S.i++;S.left=S.left.filter(x=>x!==s);S.att=0;S.i>=LV[S.l].c.length?result():draw()}}
+function result(){const st=stars(),max=LV[S.l].c.length*10;SV.stars[S.l]=Math.max(SV.stars[S.l],st);save();beep(523,.2);setTimeout(()=>beep(784,.4),200);conf();
+app.innerHTML=`<h2 style="text-align:center;margin-top:20px">Hasil Level ${S.l+1}</h2><div class="stars" style="text-align:center">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div><p style="text-align:center">Skor <b style="font-size:28px">${S.score}/${max}</b></p><p>Unsur masuk koleksi</p><div class="tiles">${LV[S.l].c.map(s=>tile(s)).join('')}</div><div class="card"><b>Ingat</b><br>${['Na dan K segolongan sehingga sifatnya mirip: lunak dan reaktif.','Halogen sangat reaktif, sedangkan gas mulia tidak mudah bereaksi.','Letak unsur membantu memperkirakan jenis dan sifatnya.'][S.l]}</div><div class="stack" style="margin-top:14px">${S.l<2?`<button class="acc" onclick="play(${S.l+1})">Level Berikutnya</button>`:`<button class="acc" onclick="misi()">Misi Pilih Bahan</button>`}<button class="sec" onclick="play(${S.l})">Ulangi</button><button class="sec" onclick="levels()">Pilih level</button></div>`}
+function misi(){let p=-1;app.innerHTML=top('Misi Pilih Bahan','levels()')+`<h3>Pagar sekolah</h3><p>Sekolah mengganti pagar. Pilih satu bahan dan jelaskan alasanmu.</p><div class="stack">${MAT.map((m,i)=>`<button class="opt" data-i="${i}"><b>${m[0]}</b><br><span style="font-weight:400">${m[1]}</span></button>`).join('')}</div><p style="margin:12px 0 4px;font-weight:600">Alasanmu</p><textarea id="al" placeholder="Saya pilih ... karena ..."></textarea><br><br><button class="acc" id="kr" style="width:100%">Kirim</button>`;
+document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{p=+b.dataset.i;document.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));b.classList.add('sel')});
+$('#kr').onclick=()=>{const a=$('#al').value.trim();if(p<0||a.length<5){alert;$('#al').placeholder='Pilih satu bahan dan tulis alasanmu dulu.';return}fb(MAT[p][0],a)}}
+function fb(m,a){app.innerHTML=top('Umpan Balik Misi','levels()')+`<div class="stack"><div class="card"><small>Pilihanmu</small><br><b>${m}</b></div><div class="card"><small>Alasanmu</small><br>${a.replace(/</g,'&lt;')}</div><div class="ar"><b>Tidak ada jawaban mutlak</b><br>Setiap bahan punya manfaat, biaya, dan risiko. Yang dinilai adalah alasanmu.</div><div class="card"><b>Data yang masih perlu dicari</b><ul style="margin:6px 0;padding-left:20px"><li>Harga per meter dan umur pakai</li><li>Ketahanan lapisan seng</li><li>Lingkungan sekolah (hujan, dekat laut)</li><li>Biaya perawatan dan pengecatan</li></ul></div><button class="acc" id="cp">Salin jawaban</button><button class="sec" onclick="coll()">Lihat koleksi</button></div>`;
+$('#cp').onclick=()=>{const t=`Misi Pilih Bahan: Pagar sekolah\nPilihan: ${m}\nAlasan: ${a}`;const ok=()=>$('#cp').textContent='Tersalin ✓';try{navigator.clipboard.writeText(t).then(ok,()=>fall(t,ok))}catch(e){fall(t,ok)}}}
+function fall(t,ok){const x=document.createElement('textarea');x.value=t;document.body.appendChild(x);x.select();try{document.execCommand('copy');ok()}catch(e){}x.remove()}
+function coll(){app.innerHTML=top('Koleksi Unsur '+SV.col.length+' / 19','home()')+`<div class="col2">${Object.keys(E).map(s=>SV.col.includes(s)?`<button class="el k${E[s][6]}" style="min-height:0" data-s="${s}"><small>${E[s][2]}</small><b>${s}</b></button>`:`<div class="el off"><b>?</b></div>`).join('')}</div><p style="font-size:13px;color:var(--mu)">Ketuk unsur untuk membaca lagi penjelasannya. ${K.slice(0,5).map((k,i)=>`<span style="border-bottom:3px solid;display:inline-block;margin-right:6px" class="k${i}">${k}</span>`).join('')}</p>`;
+document.querySelectorAll('button.el').forEach(b=>b.onclick=()=>{const e=E[b.dataset.s];const o=sheet(`<h3>${e[0]} · ${e[1]}</h3><div class="stack"><div class="fc"><b>1 · Identitas</b>Nomor atom ${e[2]}, Ar ${e[3]}. Golongan ${e[4]}, periode ${e[5]}.</div><div class="fc"><b>2 · Letak dan sifat</b>${e[9]}</div><div class="fc"><b>3 · Manfaat dan risiko</b>${e[10]}</div><div class="ar"><b>Di sekitarmu</b><br>${e[11]}</div><button class="acc">Tutup</button></div>`);o.querySelector('.acc').onclick=()=>o.remove()})}
+home();
+</script></body></html>
